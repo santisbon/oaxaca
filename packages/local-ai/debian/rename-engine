@@ -1,0 +1,54 @@
+#!/usr/bin/python3 -I
+"""Give a copy of Omarchy's local-model engine the distro's names, as santisbon/omarchy's
+port/rename.sh does for the desktop's own tree, so the two keep naming the same things.
+
+Usage: debian/rename-engine <id> <Name> <file>...
+
+The desktop's scripts are renamed at build time (omarchy-agent-local-model-*.service becomes
+<id>-agent-local-model-*.service, the "omarchy-local" provider <id>-local), so the engine must
+create and look for the same names. Kept as Omarchy spells them, the way port/rename.sh keeps
+them: OMARCHY_* environment variables, org.omarchy.* labels, Omarchy's addresses (omacom/...,
+omarchy.org and its subdomains, ai.omarchy.cn), and the catalog's tier value "omarchy", which is
+data in catalog.toml rather than a name. The script fails when any other "omarchy" is left.
+"""
+import re
+import sys
+
+KEEP = re.compile(r"""
+    OMARCHY_[A-Z0-9_]*
+  | org\.omarchy\b
+  | omacom/omarchy[\w-]*
+  | (?:[\w-]+\.)*omarchy\.(?:org|cn)\b
+  | \("omarchy",\ "third-party"\)
+  | 'omarchy'\ or\ 'third-party'
+""", re.X)
+
+
+def rename(text, ident, name):
+    kept = []
+
+    def hide(match):
+        kept.append(match.group(0))
+        return f"\x01{len(kept) - 1}\x01"
+
+    text = KEEP.sub(hide, text)
+    text = text.replace("Omarchy", name).replace("omarchy", ident)
+    return re.sub(r"\x01(\d+)\x01", lambda m: kept[int(m.group(1))], text)
+
+
+def main():
+    ident, name, *paths = sys.argv[1:]
+    left = []
+    for path in paths:
+        with open(path, encoding="utf-8") as fh:
+            text = rename(fh.read(), ident, name)
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write(text)
+        for number, line in enumerate(KEEP.sub("", text).splitlines(), 1):
+            if re.search(r"omarchy", line, re.I):
+                left.append(f"{path}:{number}: {line.strip()}")
+    if left:
+        sys.exit("rename-engine: these mentions of omarchy are neither renamed nor kept:\n" + "\n".join(left))
+
+
+main()

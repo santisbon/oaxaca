@@ -1,0 +1,94 @@
+Description: Raise the GPU memory cap through modprobe.d and update-initramfs
+ Omarchy's engine raises an integrated GPU's memory cap with a ttm.pages_limit
+ kernel parameter in a Limine drop-in, rebuilt by limine-mkinitcpio. This
+ distro boots with GRUB and Ubuntu's initramfs-tools, and its desktop writes the
+ same cap as "options ttm pages_limit=N" in /etc/modprobe.d/omarchy-gpu-memory.conf
+ (renamed with the distro's name at build time), which initramfs-tools copies
+ into the initramfs. The engine now writes and reads that file, rebuilds with
+ update-initramfs -u, and its test fakes update-initramfs instead of
+ limine-mkinitcpio.
+Forwarded: not-needed
+Last-Update: 2026-12-05
+---
+--- a/agent_local.py
++++ b/agent_local.py
+@@ -64,11 +64,10 @@
+ REBOOT_FOR_GPU_MEMORY = "Reboot to raise the GPU memory limit"
+ # The kernel lets a GPU map at most half of RAM. A unified-memory AMD or Intel GPU has next to no
+ # VRAM of its own, so that is all it can use; use raises the cap to all of RAM but the desktop's
+-# reserve, through a kernel parameter in this drop-in that applies at the next boot.
+-# The same drop-in Omarchy writes on AMD and Intel machines (omarchy-apply-gpu-memory; before
+-# omacom/omarchy#19765, omarchy-apply-amd-gpu-memory), named from when only AMD got it, so a raise
+-# already waiting is found whichever wrote it.
+-GPU_MEMORY_DROP_IN = "/etc/limine-entry-tool.d/amd-gpu-memory.conf"
++# reserve, through ttm's pages_limit option in this modprobe.d file, which initramfs-tools copies
++# into the initramfs, so it applies at the next boot. The same file the desktop writes on AMD and
++# Intel machines (omarchy-apply-gpu-memory), so a raise already waiting is found whichever wrote it.
++GPU_MEMORY_DROP_IN = "/etc/modprobe.d/omarchy-gpu-memory.conf"
+ TTM_PAGES_LIMIT = "/sys/module/ttm/parameters/pages_limit"
+ GPU_TOO_SMALL = "Not enough GPU memory"
+ # What a start reclaims past the model's own need: the kernel keeps its watermarks free.
+@@ -80,10 +79,9 @@
+ if [[ -f $drop_in ]]; then
+   previous=$(<"$drop_in")
+ fi
+-# A drop-in that can't be written stops here, before a rebuild that would succeed without it.
+-mkdir -p "${drop_in%/*}" && printf 'KERNEL_CMDLINE[default]+=" ttm.pages_limit=%s"\n' "$pages" > "$drop_in" || exit 1
+-# limine-mkinitcpio reports a kernel it could not rebuild and still exits 0.
+-if ! log=$(limine-mkinitcpio 2>&1) || grep -q 'mkinitcpio failed for kernel' <<<"$log"; then
++# A file that can't be written stops here, before a rebuild that would succeed without it.
++mkdir -p "${drop_in%/*}" && printf '# Let an integrated GPU map all of RAM but 8 GiB (omarchy-local-ai).\noptions ttm pages_limit=%s\n' "$pages" > "$drop_in" || exit 1
++if ! log=$(update-initramfs -u 2>&1); then
+   printf '%s\n' "$log" >&2
+   if [[ -n $previous ]]; then
+     printf '%s\n' "$previous" > "$drop_in"
+@@ -614,7 +612,7 @@
+ 
+ 
+ def pending_pages_limit():
+-  match = re.search(r"ttm\.pages_limit=(\d+)", _read(GPU_MEMORY_DROP_IN))
++  match = re.search(r"^options ttm pages_limit=(\d+)", _read(GPU_MEMORY_DROP_IN), re.M)
+   return int(match.group(1)) if match else 0
+ 
+ 
+@@ -652,7 +650,7 @@
+     raise LocalError(f"The kernel already lets the GPU map {limit_gib:.1f} GiB, but it addresses {gpu['memory_gib']:.1f}{hint}")
+   if pending_pages_limit() >= pages:
+     return
+-  if not shutil.which("limine-mkinitcpio"):
++  if not shutil.which("update-initramfs"):
+     raise LocalError(f"The model needs {variant['peak_gpu_gib']:g} GiB of GPU-addressable memory and the kernel lets this GPU map {gpu['memory_gib']:.1f}. "
+                      f"Add ttm.pages_limit={pages} to the kernel command line and reboot.")
+   say(f"Raising the GPU memory limit to {limit_gib:.0f} GiB from the next boot, which rebuilds the boot image")
+--- a/tests/engine-test.sh
++++ b/tests/engine-test.sh
+@@ -926,21 +926,21 @@
+   a.add_clip_lengths(record, catalog_h3, dict(profile, ram_gib=62.0))
+ check("high-UMA unified APU includes its BIOS UMA carve-out in video max_seconds room", record["models"]["h3"]["max_seconds"] == 15, str(record["models"]["h3"]))
+ 
+-# The root script against a limine-mkinitcpio that fails a kernel and still exits 0, as it does.
+-fake = Path(os.environ["HOME"]) / "fake-limine"
++# The root script against an update-initramfs that fails.
++fake = Path(os.environ["HOME"]) / "fake-initramfs"
+ fake.mkdir()
+-(fake / "limine-mkinitcpio").write_text("#!/bin/bash\necho 'mkinitcpio failed for kernel linux'\n")
+-(fake / "limine-mkinitcpio").chmod(0o755)
+-drop_in = fake / "limine-entry-tool.d" / "amd-gpu-memory.conf"
++(fake / "update-initramfs").write_text("#!/bin/bash\necho 'update-initramfs: failed for /boot/initrd.img'\nexit 1\n")
++(fake / "update-initramfs").chmod(0o755)
++drop_in = fake / "modprobe.d" / "omarchy-gpu-memory.conf"
+ run_script = lambda: subprocess.run(["bash", "-c", a.GPU_MEMORY_SCRIPT, "test", str(drop_in), "14185506"], capture_output=True, env=dict(os.environ, PATH=f"{fake}:{os.environ['PATH']}")).returncode
+ check("a failed rebuild fails and leaves no drop-in to skip the retry", run_script() == 1 and not drop_in.exists())
+ drop_in.write_text("# Omarchy's\n")
+ check("a failed rebuild puts the earlier drop-in back", run_script() == 1 and drop_in.read_text() == "# Omarchy's\n")
+-(fake / "limine-mkinitcpio").write_text("#!/bin/bash\necho rebuilt\n")
++(fake / "update-initramfs").write_text("#!/bin/bash\necho rebuilt\n")
+ (fake / "not-a-dir").write_text("")
+-unwritable = subprocess.run(["bash", "-c", a.GPU_MEMORY_SCRIPT, "test", str(fake / "not-a-dir" / "amd-gpu-memory.conf"), "14185506"], capture_output=True, env=dict(os.environ, PATH=f"{fake}:{os.environ['PATH']}"))
++unwritable = subprocess.run(["bash", "-c", a.GPU_MEMORY_SCRIPT, "test", str(fake / "not-a-dir" / "omarchy-gpu-memory.conf"), "14185506"], capture_output=True, env=dict(os.environ, PATH=f"{fake}:{os.environ['PATH']}"))
+ check("a drop-in that can't be written fails before the rebuild", unwritable.returncode == 1 and b"rebuilt" not in unwritable.stdout + unwritable.stderr)
+-check("a rebuild that succeeds keeps the raised cap", run_script() == 0 and drop_in.read_text() == 'KERNEL_CMDLINE[default]+=" ttm.pages_limit=14185506"\n')
++check("a rebuild that succeeds keeps the raised cap", run_script() == 0 and drop_in.read_text() == "# Let an integrated GPU map all of RAM but 8 GiB (omarchy-local-ai).\noptions ttm pages_limit=14185506\n")
+ 
+ payload = b'{"ok":true}'
+ oid = hashlib.sha1(f"blob {len(payload)}\0".encode() + payload).hexdigest()

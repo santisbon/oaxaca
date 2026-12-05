@@ -1,0 +1,34 @@
+#!/usr/bin/make -f
+# Generated from packages/local-ai/debian/rules.in by scripts/render.py. Edit the .in file, not this one.
+
+ID = oaxaca
+NAME = Oaxaca
+ENGINE = $(ID)-local-ai
+SHARE = debian/$(ENGINE)/usr/share/$(ENGINE)
+
+%:
+	dh $@
+
+# The engine is two Python files that read the recipe catalog from the folder they are installed
+# in. A copy under debian/engine takes the distro's names (debian/rename-engine), so the units,
+# provider and paths it creates are the ones the renamed desktop looks for.
+override_dh_auto_build:
+	mkdir -p debian/engine
+	cp agent_local.py debian/engine/agent_local.py
+	cp omarchy-local-ai debian/engine/$(ENGINE)
+	debian/rename-engine $(ID) "$(NAME)" debian/engine/agent_local.py debian/engine/$(ENGINE)
+
+# The check Omarchy's recipe runs: the catalog and its recipes are well formed. tests/ needs
+# podman and a user session, which the build chroot has neither of.
+override_dh_auto_test:
+	python3 -I debian/engine/$(ENGINE) validate .
+
+override_dh_auto_install:
+	install -d $(SHARE) debian/$(ENGINE)/usr/bin
+	cp -a catalog.toml best.toml recipes runtimes reviews measurements $(SHARE)/
+	install -m 0644 debian/engine/agent_local.py $(SHARE)/agent_local.py
+	install -m 0755 debian/engine/$(ENGINE) $(SHARE)/$(ENGINE)
+	ln -s ../share/$(ENGINE)/$(ENGINE) debian/$(ENGINE)/usr/bin/$(ENGINE)
+
+override_dh_installdocs:
+	dh_installdocs README.md docs/engine.md

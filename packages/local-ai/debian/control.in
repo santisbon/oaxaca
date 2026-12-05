@@ -1,0 +1,28 @@
+Source: @DISTRO_ID@-local-ai
+Section: misc
+Priority: optional
+Maintainer: @MAINTAINER@
+Build-Depends:
+ debhelper-compat (= 13),
+ python3 (>= 3.11)
+Standards-Version: 4.7.4
+Homepage: https://github.com/omacom/omarchy-local-ai
+Rules-Requires-Root: no
+
+Package: @DISTRO_ID@-local-ai
+Architecture: all
+Depends: ${misc:Depends},
+ python3 (>= 3.11),
+ systemd
+Recommends:
+ crun,
+ podman
+Description: open models run on this machine for @DISTRO_NAME@'s coding agents
+ The engine and recipe catalog behind the agents panel's local models: it lists
+ the models that fit this machine's GPU and memory, downloads one, and runs it
+ as a rootless Podman container under the user's systemd manager, for the
+ coding agents to use. A model can also be shared with, or used from, other
+ machines on the user's tailnet.
+ .
+ The command is @DISTRO_ID@-local-ai; the desktop drives it through
+ "@DISTRO_ID@ models".

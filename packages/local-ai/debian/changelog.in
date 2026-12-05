@@ -1,0 +1,9 @@
+@DISTRO_ID@-local-ai (0.23.1-0@DISTRO_ID@1) @BASE_SERIES@; urgency=medium
+
+  * Initial @DISTRO_NAME@ package of omarchy-local-ai 0.23.1, the engine behind
+    Omarchy v4.6.0's local models; Ubuntu's archive has no package of it.
+    The engine takes the distro's names at build time, as the desktop's tree
+    does, and raises the GPU memory cap through modprobe.d and
+    update-initramfs instead of a Limine drop-in.
+
+ -- @MAINTAINER@  Sat, 05 Dec 2026 16:07:44 -0600
