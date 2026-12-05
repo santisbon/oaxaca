@@ -39,6 +39,7 @@ override_dh_auto_build:
 	cp debian/extra/icon.png $(R)/icon.png
 	cp debian/extra/splash-logo.png $(R)/default/sddm/$(ID)/logo.png
 	cp debian/extra/splash-logo.png $(R)/default/plymouth/logo.png
+	cp debian/extra/shutdown.png $(R)/default/plymouth/shutdown.png
 	# Application icons in the sizes the freedesktop icon lookup expects (Omarchy's recipe).
 	mkdir -p $(R)/icons/256x256 $(R)/icons/48x48 $(R)/icons/scalable
 	set -e; for icon in $(R)/applications/icons/*; do \

@@ -19,6 +19,8 @@ The artwork is drawn for the name Oaxaca; a distro with another DISTRO_NAME need
 Writes, all committed:
   packages/desktop/debian/extra/logo.svg         the name, /usr/share/<id>/logo.svg
   packages/desktop/debian/extra/splash-logo.png  the name, for the boot and login screens
+  packages/desktop/debian/extra/shutdown.png     the mark on black, the shutdown and reboot screen
+                                                 (Plymouth's fallback when no theme drew its own)
   packages/desktop/debian/extra/icon.png         the mark on a dark rounded tile, the desktop's icon
   packages/desktop/debian/extra/logo.txt         the name as text art (the screensaver)
   packages/desktop/debian/extra/icon.txt         the mark as text art (fastfetch)
@@ -143,6 +145,12 @@ def mark_svg(scale, size, color=AGAVE, background=None, radius=0):
     return svg([(color, path_d(MARK, scale, offset, offset))], size, size, background, radius)
 
 
+def shutdown_svg(scale, width=3840, height=2160):
+    size = len(MARK[0]) * scale
+    dx, dy = (width - size) // 2, (height - size) // 2
+    return svg([(AGAVE, path_d(MARK, scale, dx, dy))], width, height, background="#000000")
+
+
 def name_svg(scale, pad, width=None, height=None, background=None):
     natural_w, natural_h = len(WORD[0]) * scale, len(WORD) * scale
     width = width or natural_w + 2 * pad
@@ -182,6 +190,9 @@ def main():
 
     (extra / "logo.svg").write_text(name_svg(scale=4, pad=8))
     png(name_svg(scale=6, pad=0), extra / "splash-logo.png")
+    # Plymouth centers this on a 3840x2160 canvas at native size, as Omarchy's 180-pixel mark;
+    # 7 pixels a cell makes the 24-cell mark 168 pixels, the themed icon's size too.
+    png(shutdown_svg(scale=7), extra / "shutdown.png")
     png(mark_svg(scale=8, size=256, background=NIGHT, radius=48), extra / "icon.png")
     (extra / "logo.txt").write_text(text_art_half(WORD))
     (extra / "icon.txt").write_text(text_art_full(MARK))
@@ -192,7 +203,7 @@ def main():
 
     (build / "mark.svg").write_text(mark_svg(scale=40, size=960, color="#000000"))
     for path in sorted([extra / "logo.svg", extra / "splash-logo.png", extra / "icon.png",
-                        extra / "logo.txt", extra / "icon.txt", installer / "logo.png",
+                        extra / "shutdown.png", extra / "logo.txt", extra / "icon.txt", installer / "logo.png",
                         installer / "icon.png", installer / "welcome.png", build / "mark.svg"]):
         print(f"wrote {path.relative_to(ROOT)}")
 
