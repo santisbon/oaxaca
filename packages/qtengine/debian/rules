@@ -1,0 +1,27 @@
+#!/usr/bin/make -f
+
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all
+
+include /usr/share/dpkg/architecture.mk
+
+# The plugins go where Ubuntu's Qt 6 loads them from. The library both plugins link,
+# libqt6engine-common.so, carries no soname version, so it lives in a private folder that the
+# plugins find through their RUNPATH instead of in the public library folder. Quick Controls
+# support is optional in CMakeLists.txt and silently dropped when the module is missing;
+# Omarchy's recipe requires it, and so does this build.
+PRIVATE = /usr/lib/$(DEB_HOST_MULTIARCH)/qtengine
+
+%:
+	dh $@ --buildsystem=cmake
+
+override_dh_auto_configure:
+	dh_auto_configure -- \
+		-DBUILD_QT5=OFF \
+		-DQT6_PLUGINDIR=lib/$(DEB_HOST_MULTIARCH)/qt6/plugins \
+		-DCMAKE_INSTALL_LIBDIR=lib/$(DEB_HOST_MULTIARCH)/qtengine \
+		-DCMAKE_INSTALL_RPATH=$(PRIVATE) \
+		-DCMAKE_INSTALL_RPATH_USE_LINK_PATH=OFF \
+		-DCMAKE_REQUIRE_FIND_PACKAGE_Qt6QuickControls2=ON
+
+override_dh_shlibdeps:
+	dh_shlibdeps -l$(CURDIR)/debian/qtengine$(PRIVATE)

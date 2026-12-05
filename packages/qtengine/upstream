@@ -1,0 +1,8 @@
+# Read by scripts/build.sh for packages in "3.0 (quilt)" format: qtengine's tag tarball and its
+# SHA-256, the one Omarchy's recipe records (omacom/omarchy-pkgs, pkgbuilds/qtengine/PKGBUILD),
+# which matched sha256sum on the download on 2026-12-05.
+URL=https://github.com/kossLAN/qtengine/archive/0.2.4/qtengine-0.2.4.tar.gz
+SHA256=8f70dd48c7c2d6d897a1cc023a5436574cfdc288be4f5c0648c6474dd0b4ce87
+
+# make upstream-check compares this repository's latest release with debian/changelog.
+RELEASES=kossLAN/qtengine

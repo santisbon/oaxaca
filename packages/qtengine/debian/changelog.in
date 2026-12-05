@@ -1,0 +1,7 @@
+qtengine (0.2.4-0@DISTRO_ID@1) @BASE_SERIES@; urgency=medium
+
+  * Initial @DISTRO_NAME@ package of qtengine 0.2.4, the Qt 6 half of
+    Omarchy's recipe. Omarchy v4.6.0 themes Qt applications with it;
+    Ubuntu's archive has no package of it.
+
+ -- @MAINTAINER@  Sat, 05 Dec 2026 16:07:44 -0600

@@ -1,0 +1,28 @@
+# Generated from packages/qtengine/debian/control.in by scripts/render.py. Edit the .in file, not this one.
+Source: qtengine
+Section: kde
+Priority: optional
+Maintainer: santisbon <santisbon@users.noreply.github.com>
+Build-Depends:
+ debhelper-compat (= 13),
+ cmake,
+ extra-cmake-modules,
+ libkf6colorscheme-dev,
+ libkf6config-dev,
+ libkf6iconthemes-dev,
+ qt6-base-dev,
+ qt6-base-private-dev,
+ qt6-declarative-dev
+Standards-Version: 4.7.4
+Homepage: https://github.com/kossLAN/qtengine
+Rules-Requires-Root: no
+
+Package: qtengine
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Description: Qt 6 platform theme driven by KDE colour schemes
+ A Qt platform theme plugin, loaded with QT_QPA_PLATFORMTHEME=qtengine, that
+ colours Qt 6 applications from a KDE colour scheme and sets their icon theme,
+ fonts and Qt Quick Controls style from one JSON configuration file. The
+ desktop writes a colour scheme for each of its themes, so Qt applications
+ follow the theme's colours.
