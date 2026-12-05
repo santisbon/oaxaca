@@ -1,0 +1,187 @@
+Description: build the tests with Qt 6.11's drag event constructors
+ Folio's tests build QDragEnterEvent and QDragMoveEvent from a QPointF
+ position, which builds against the Arch Qt that Omarchy's recipe uses.
+ Ubuntu 26.10's Qt 6.11.2 takes the position as a QPoint, so each test
+ converts its point with toPoint(), which rounds a fractional position to
+ the nearest pixel. The application itself builds unchanged.
+Author: santisbon <santisbon@users.noreply.github.com>
+Forwarded: not-needed
+Last-Update: 2026-12-05
+---
+--- a/tests/test_ui.cpp
++++ b/tests/test_ui.cpp
+@@ -239,7 +239,7 @@
+         QMimeData data;
+         data.setUrls({QUrl::fromLocalFile(home.filePath("notes.txt"))});
+         const auto hold = [&] {
+-            QDragEnterEvent enter(QPointF(100, 36), Qt::MoveAction, &data, Qt::LeftButton, Qt::NoModifier);
++            QDragEnterEvent enter(QPointF(100, 36).toPoint(), Qt::MoveAction, &data, Qt::LeftButton, Qt::NoModifier);
+             QGuiApplication::sendEvent(window, &enter);
+             QVERIFY(enter.isAccepted());
+         };
+@@ -314,7 +314,7 @@
+         const QPointF two = lastCrumb->mapToScene(QPointF(lastCrumb->width() / 2, lastCrumb->height() / 2));
+         QMimeData data;
+         data.setUrls({QUrl::fromLocalFile(home.filePath("one/two/notes.txt"))});
+-        QDragEnterEvent enterLast(two, Qt::CopyAction | Qt::LinkAction, &data, Qt::LeftButton, Qt::NoModifier);
++        QDragEnterEvent enterLast(two.toPoint(), Qt::CopyAction | Qt::LinkAction, &data, Qt::LeftButton, Qt::NoModifier);
+         QGuiApplication::sendEvent(window, &enterLast);
+         QVERIFY(!enterLast.isAccepted());
+         QVERIFY(!lastCrumb->property("lit").toBool());
+@@ -324,7 +324,7 @@
+         QVERIFY(one.x() >= 0);
+ 
+         // Dropped on a folder up the path, a file lands in it (and shows the drop hint while held).
+-        QDragEnterEvent enter(one, Qt::CopyAction | Qt::LinkAction, &data, Qt::LeftButton, Qt::NoModifier);
++        QDragEnterEvent enter(one.toPoint(), Qt::CopyAction | Qt::LinkAction, &data, Qt::LeftButton, Qt::NoModifier);
+         QGuiApplication::sendEvent(window, &enter);
+         QVERIFY(enter.isAccepted());
+         QCOMPARE(fileOps.dropHint(), QStringLiteral("Move to one"));
+@@ -343,7 +343,7 @@
+         QVERIFY(!crumb->property("lit").toBool());
+         QMimeData more;
+         more.setUrls({QUrl::fromLocalFile(home.filePath("one/two/more.txt"))});
+-        QDragEnterEvent hold(one, Qt::CopyAction | Qt::LinkAction, &more, Qt::LeftButton, Qt::NoModifier);
++        QDragEnterEvent hold(one.toPoint(), Qt::CopyAction | Qt::LinkAction, &more, Qt::LeftButton, Qt::NoModifier);
+         QGuiApplication::sendEvent(window, &hold);
+         QVERIFY(hold.isAccepted());
+         QVERIFY(crumb->property("lit").toBool());
+@@ -375,7 +375,7 @@
+         QCOMPARE(firstCrumb->parentItem()->mapToScene(QPointF(0, 0)).x(), 26.0);
+         const QPointF first = crumbAt(home.path());
+         QVERIFY(first.x() >= 0);
+-        QDragEnterEvent enterFirst(first, Qt::CopyAction | Qt::LinkAction, &more, Qt::LeftButton, Qt::NoModifier);
++        QDragEnterEvent enterFirst(first.toPoint(), Qt::CopyAction | Qt::LinkAction, &more, Qt::LeftButton, Qt::NoModifier);
+         QGuiApplication::sendEvent(window, &enterFirst);
+         QVERIFY(enterFirst.isAccepted());
+         QVERIFY(firstCrumb->property("lit").toBool());
+@@ -480,7 +480,7 @@
+         const QPointF at = item->mapToScene(QPointF(item->width() / 2, item->height() / 2));
+         QMimeData data;
+         data.setUrls({QUrl::fromLocalFile(notesPath)});
+-        QDragEnterEvent enter(at, Qt::CopyAction | Qt::LinkAction, &data, Qt::LeftButton, Qt::NoModifier);
++        QDragEnterEvent enter(at.toPoint(), Qt::CopyAction | Qt::LinkAction, &data, Qt::LeftButton, Qt::NoModifier);
+         QGuiApplication::sendEvent(window, &enter);
+         QVERIFY(enter.isAccepted());
+         QTRY_COMPARE_WITH_TIMEOUT(backend.path(), folderPath, 3000);
+@@ -571,7 +571,7 @@
+         QVERIFY(at.x() > 540);
+         QMimeData data;
+         data.setUrls({QUrl::fromLocalFile(notesPath)});
+-        QDragEnterEvent enter(at, Qt::CopyAction | Qt::LinkAction, &data, Qt::LeftButton, Qt::NoModifier);
++        QDragEnterEvent enter(at.toPoint(), Qt::CopyAction | Qt::LinkAction, &data, Qt::LeftButton, Qt::NoModifier);
+         QGuiApplication::sendEvent(window, &enter);
+         QVERIFY(enter.isAccepted());
+         QVERIFY(hereDrop->property("containsDrag").toBool());
+@@ -847,7 +847,7 @@
+         };
+         QTRY_VERIFY(findFile());
+         const QPointF at = fileRow->mapToItem(window->contentItem(), QPointF(100, fileRow->height() / 2));
+-        QDragEnterEvent enter(at, Qt::MoveAction, &data, Qt::LeftButton, Qt::NoModifier);
++        QDragEnterEvent enter(at.toPoint(), Qt::MoveAction, &data, Qt::LeftButton, Qt::NoModifier);
+         QGuiApplication::sendEvent(window, &enter);
+         QDropEvent drop(at, Qt::MoveAction, &data, Qt::LeftButton, Qt::NoModifier);
+         QGuiApplication::sendEvent(window, &drop);
+@@ -1445,7 +1445,7 @@
+         QMimeData data;
+         data.setUrls({QUrl::fromLocalFile(home.filePath("project/install"))});
+         const auto dropAt = [&](QPointF at) {
+-            QDragEnterEvent enter(at, Qt::MoveAction, &data, Qt::LeftButton, Qt::NoModifier);
++            QDragEnterEvent enter(at.toPoint(), Qt::MoveAction, &data, Qt::LeftButton, Qt::NoModifier);
+             QGuiApplication::sendEvent(window, &enter);
+             QDropEvent drop(at, Qt::MoveAction, &data, Qt::LeftButton, Qt::NoModifier);
+             QGuiApplication::sendEvent(window, &drop);
+@@ -5251,27 +5251,27 @@
+         data.setUrls({QUrl::fromLocalFile(home.filePath("project/install"))});
+ 
+         // 1. Entering empty space lights up the backdrop highlight.
+-        QDragEnterEvent enterEmpty(QPointF(100, 150), Qt::CopyAction | Qt::LinkAction, &data, Qt::LeftButton, Qt::NoModifier);
++        QDragEnterEvent enterEmpty(QPointF(100, 150).toPoint(), Qt::CopyAction | Qt::LinkAction, &data, Qt::LeftButton, Qt::NoModifier);
+         QGuiApplication::sendEvent(window, &enterEmpty);
+         QVERIFY(enterEmpty.isAccepted());
+         QVERIFY(highlight->isVisible());
+ 
+         // 2. Moving onto the refusing subfolder rejects the move (forbidden cursor)
+         // and clears the backdrop highlight.
+-        QDragMoveEvent moveOverRefusing(QPointF(100, 20), Qt::CopyAction | Qt::LinkAction, &data, Qt::LeftButton, Qt::NoModifier);
++        QDragMoveEvent moveOverRefusing(QPointF(100, 20).toPoint(), Qt::CopyAction | Qt::LinkAction, &data, Qt::LeftButton, Qt::NoModifier);
+         QGuiApplication::sendEvent(window, &moveOverRefusing);
+         QVERIFY(!moveOverRefusing.isAccepted());
+         QVERIFY(!highlight->isVisible());
+ 
+         // 3. Moving onto an accepting subfolder activates that subfolder while keeping backdrop unlit.
+-        QDragMoveEvent moveOverAccepting(QPointF(100, 60), Qt::CopyAction | Qt::LinkAction, &data, Qt::LeftButton, Qt::NoModifier);
++        QDragMoveEvent moveOverAccepting(QPointF(100, 60).toPoint(), Qt::CopyAction | Qt::LinkAction, &data, Qt::LeftButton, Qt::NoModifier);
+         QGuiApplication::sendEvent(window, &moveOverAccepting);
+         QVERIFY(moveOverAccepting.isAccepted());
+         QVERIFY(root->property("otherContains").toBool());
+         QVERIFY(!highlight->isVisible());
+ 
+         // 4. Moving back to empty space restores drag acceptance and the backdrop highlight.
+-        QDragMoveEvent moveBackEmpty(QPointF(100, 150), Qt::CopyAction | Qt::LinkAction, &data, Qt::LeftButton, Qt::NoModifier);
++        QDragMoveEvent moveBackEmpty(QPointF(100, 150).toPoint(), Qt::CopyAction | Qt::LinkAction, &data, Qt::LeftButton, Qt::NoModifier);
+         QGuiApplication::sendEvent(window, &moveBackEmpty);
+         QVERIFY(moveBackEmpty.isAccepted());
+         QVERIFY(!root->property("otherContains").toBool());
+@@ -5283,12 +5283,12 @@
+ 
+         // 5. Entering directly over the refusing subfolder rejects (forbidden cursor),
+         // and moving off it onto empty space then accepts and lights up the backdrop.
+-        QDragEnterEvent enterRefusing(QPointF(100, 20), Qt::CopyAction | Qt::LinkAction, &data, Qt::LeftButton, Qt::NoModifier);
++        QDragEnterEvent enterRefusing(QPointF(100, 20).toPoint(), Qt::CopyAction | Qt::LinkAction, &data, Qt::LeftButton, Qt::NoModifier);
+         QGuiApplication::sendEvent(window, &enterRefusing);
+         QVERIFY(!enterRefusing.isAccepted());
+         QVERIFY(!highlight->isVisible());
+ 
+-        QDragMoveEvent moveToEmpty(QPointF(100, 150), Qt::CopyAction | Qt::LinkAction, &data, Qt::LeftButton, Qt::NoModifier);
++        QDragMoveEvent moveToEmpty(QPointF(100, 150).toPoint(), Qt::CopyAction | Qt::LinkAction, &data, Qt::LeftButton, Qt::NoModifier);
+         QGuiApplication::sendEvent(window, &moveToEmpty);
+         QVERIFY(moveToEmpty.isAccepted());
+         QVERIFY(highlight->isVisible());
+@@ -5299,7 +5299,7 @@
+ 
+         // 6. Null `items` (e.g. while a Loader is switching views) safely rejects without error.
+         root->setProperty("detachItems", true);
+-        QDragEnterEvent enterDetached(QPointF(100, 150), Qt::CopyAction | Qt::LinkAction, &data, Qt::LeftButton, Qt::NoModifier);
++        QDragEnterEvent enterDetached(QPointF(100, 150).toPoint(), Qt::CopyAction | Qt::LinkAction, &data, Qt::LeftButton, Qt::NoModifier);
+         QGuiApplication::sendEvent(window, &enterDetached);
+         QVERIFY(!enterDetached.isAccepted());
+         QVERIFY(!highlight->isVisible());
+@@ -5310,7 +5310,7 @@
+         // 6. Dropping with CopyAction | LinkAction (FileDrag's actions) accepts a supported action.
+         root->setProperty("detachItems", false);
+         QSignalSpy done(&ops, &FileOps::done);
+-        QDragEnterEvent enterCopy(QPointF(100, 150), Qt::CopyAction | Qt::LinkAction, &data, Qt::LeftButton, Qt::NoModifier);
++        QDragEnterEvent enterCopy(QPointF(100, 150).toPoint(), Qt::CopyAction | Qt::LinkAction, &data, Qt::LeftButton, Qt::NoModifier);
+         QGuiApplication::sendEvent(window, &enterCopy);
+         QVERIFY(enterCopy.isAccepted());
+         QDropEvent dropCopy(QPointF(100, 150), Qt::CopyAction | Qt::LinkAction, &data, Qt::LeftButton, Qt::NoModifier);
+@@ -5423,7 +5423,7 @@
+         data.setUrls({QUrl::fromLocalFile(home.filePath("notes.txt"))});
+         const QPointF dropPt = entry->mapToScene(QPointF(160, 80));
+         QSignalSpy done(&fileOps, &FileOps::done);
+-        QDragEnterEvent enter(dropPt, Qt::CopyAction | Qt::LinkAction, &data, Qt::LeftButton, Qt::NoModifier);
++        QDragEnterEvent enter(dropPt.toPoint(), Qt::CopyAction | Qt::LinkAction, &data, Qt::LeftButton, Qt::NoModifier);
+         QGuiApplication::sendEvent(window, &enter);
+         QVERIFY(enter.isAccepted());
+         QDropEvent drop(dropPt, Qt::CopyAction | Qt::LinkAction, &data, Qt::LeftButton, Qt::NoModifier);
+--- a/tests/test_places_disks.cpp
++++ b/tests/test_places_disks.cpp
+@@ -2682,7 +2682,7 @@
+                 QMimeData data;
+                 data.setUrls({QUrl::fromLocalFile(samplePath)});
+                 const QPointF at = row->mapToItem(window->contentItem(), QPointF(row->width() / 2.0, row->height() / 2.0));
+-                QDragEnterEvent enter(at, offered, &data, Qt::LeftButton, Qt::NoModifier);
++                QDragEnterEvent enter(at.toPoint(), offered, &data, Qt::LeftButton, Qt::NoModifier);
+                 QGuiApplication::sendEvent(window, &enter);
+                 QVERIFY(enter.isAccepted());
+                 QDropEvent drop(at, offered, &data, Qt::LeftButton, Qt::NoModifier);
+@@ -2728,7 +2728,7 @@
+                 QMimeData data;
+                 data.setUrls({QUrl::fromLocalFile(samplePath)});
+                 const QPointF at = docsRow->mapToItem(window->contentItem(), QPointF(docsRow->width() / 2.0, docsRow->height() / 2.0));
+-                QDragEnterEvent enter(at, Qt::MoveAction, &data, Qt::LeftButton, Qt::NoModifier);
++                QDragEnterEvent enter(at.toPoint(), Qt::MoveAction, &data, Qt::LeftButton, Qt::NoModifier);
+                 QGuiApplication::sendEvent(window, &enter);
+                 QVERIFY(enter.isAccepted());
+                 QCOMPARE(window->property("rightHover").toStringList(), QStringList{"hover:" + docsPath});

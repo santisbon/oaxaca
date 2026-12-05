@@ -1,0 +1,8 @@
+# folio
+
+folio, the file manager that replaces Nautilus in Omarchy v4.6.0, packaged for @DISTRO_NAME@'s repository. The package keeps the name omacom/folio uses, as docs/1 - policy.md section 4 says for third-party software @DISTRO_NAME@'s build repository builds from source.
+
+| Path | What |
+|---|---|
+| `upstream` | the tag tarball's URL and SHA-256 (the one Omarchy's recipe records), and `RELEASES=omacom/folio` for `make upstream-check` |
+| `debian/rules` | builds with CMake, runs the tests offscreen, and installs through folio's own install rules without their second copy of the licence |

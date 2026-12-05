@@ -1,0 +1,22 @@
+Description: Count text/x-nix as code without asking the MIME database
+ Folio decides that an unlisted text/x-* type is code only when the MIME
+ database says it inherits text/plain. shared-mime-info added text/x-nix in
+ 2.5; Ubuntu 26.10 ships 2.4, which does not know the name, so Folio called
+ it "other" and its kindsFromMimeTypes test failed. Folio already lists other
+ script types by name for the same reason (text/x-shellscript).
+Author: santisbon <santisbon@users.noreply.github.com>
+Forwarded: no
+Last-Update: 2026-12-05
+---
+--- a/src/foldermodel.cpp
++++ b/src/foldermodel.cpp
+@@ -872,6 +872,9 @@
+         {"text/x-nawk", QStringLiteral("code")},
+         {"text/x-sed", QStringLiteral("code")},
+         {"text/x-gradle", QStringLiteral("code")},
++        // Named by shared-mime-info 2.5 and later; older databases (Ubuntu 26.10 ships 2.4) do
++        // not know it, so it cannot be left to the text/plain inheritance check below.
++        {"text/x-nix", QStringLiteral("code")},
+         {"application/json", QStringLiteral("code")},
+         {"application/json5", QStringLiteral("code")},
+         {"application/toml", QStringLiteral("code")},

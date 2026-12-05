@@ -1,0 +1,32 @@
+Description: Give the overtaken-search test a search long enough to time
+ folderModelStopsReadingWhatsBeenOvertaken requires the switch to another
+ folder to take under half the time a search of its big folder takes. That
+ folder held 20,000 files in one folder, which a search skips by name in
+ about 2 ms on a fast disk; half of that is 1 ms in whole milliseconds, so
+ the 0 to 1 ms switch passed or failed by chance (in the Ubuntu 26.10 build
+ chroot, every run that measured a 1 ms switch failed). 4,000 folders of 5
+ files under it make the search walk folders, taking 24 to 33 ms there, while
+ the switch still takes about 1 ms. The rule the test checks is unchanged.
+Author: santisbon <santisbon@users.noreply.github.com>
+Forwarded: no
+Last-Update: 2026-12-05
+---
+--- a/tests/test_fileops.cpp
++++ b/tests/test_fileops.cpp
+@@ -667,6 +667,16 @@
+         QTemporaryDir big, small, other;
+         for (int i = 0; i < 20000; ++i)
+             write(big.filePath(QString("%1.txt").arg(i)), "x");
++        // A search walks every folder below, where a listing reads only the
++        // top one: folders of files give the timed search enough work to
++        // measure, as files alone in one folder are skipped in a few
++        // milliseconds on a fast disk.
++        for (int d = 0; d < 4000; ++d) {
++            const QString folder = big.filePath(QString("folder-%1").arg(d));
++            QVERIFY(QDir().mkpath(folder));
++            for (int i = 0; i < 5; ++i)
++                write(folder + QString("/%1.txt").arg(i), "x");
++        }
+         write(small.filePath("a.txt"), "x");
+         write(other.filePath("b.txt"), "x");
+         QElapsedTimer timer;

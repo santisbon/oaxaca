@@ -1,0 +1,76 @@
+# Generated from packages/folio/debian/control.in by scripts/render.py. Edit the .in file, not this one.
+Source: folio
+Section: utils
+Priority: optional
+Maintainer: santisbon <santisbon@users.noreply.github.com>
+Build-Depends:
+ debhelper-compat (= 13),
+ cmake,
+ qt6-base-dev,
+ qt6-base-private-dev,
+ qt6-declarative-dev,
+ libglib2.0-dev,
+ libfontconfig-dev,
+ libwayland-dev,
+ zlib1g-dev,
+ qml6-module-qtcore <!nocheck>,
+ qml6-module-qtmultimedia <!nocheck>,
+ qml6-module-qtquick <!nocheck>,
+ qml6-module-qtquick-controls <!nocheck>,
+ qml6-module-qtquick-effects <!nocheck>,
+ qml6-module-qtquick-layouts <!nocheck>,
+ qml6-module-qtquick-shapes <!nocheck>,
+ qml6-module-qtquick-window <!nocheck>,
+ qml6-module-qtqml-workerscript <!nocheck>,
+ qt6-image-formats-plugins <!nocheck>,
+ qt6-svg-plugins <!nocheck>,
+ libarchive-tools <!nocheck>,
+ jq <!nocheck>,
+ poppler-utils <!nocheck>,
+ fonts-noto-core <!nocheck>,
+ ffmpeg <!nocheck>,
+ qml6-module-qtquick-pdf <!nocheck>
+Standards-Version: 4.7.4
+Homepage: https://github.com/omacom/folio
+Rules-Requires-Root: no
+
+Package: folio
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends},
+ qml6-module-qtcore,
+ qml6-module-qtmultimedia,
+ qml6-module-qtquick,
+ qml6-module-qtquick-controls,
+ qml6-module-qtquick-effects,
+ qml6-module-qtquick-layouts,
+ qml6-module-qtquick-shapes,
+ qml6-module-qtquick-window,
+ qml6-module-qtqml-workerscript,
+ qt6-image-formats-plugins,
+ qt6-svg-plugins,
+ qt6-wayland,
+ hicolor-icon-theme,
+ libarchive-tools,
+ xdg-utils
+# Folio and Nautilus both ship /usr/share/dbus-1/services/org.freedesktop.FileManager1.service,
+# so the two cannot be installed together: an upgrade that brings Folio removes Nautilus.
+Conflicts: nautilus
+Replaces: nautilus
+Recommends:
+ ffmpegthumbnailer,
+ papers,
+ poppler-utils,
+ gvfs,
+ jq,
+ xdg-terminal-exec,
+ qml6-module-qtquick-pdf
+Suggests:
+ glycin-thumbnailers,
+ ffmpeg,
+ localsend,
+ nautilus-dropbox
+Description: keyboard-first file manager that follows the desktop's theme
+ Files (folio) is a file manager with column, list and grid views, a
+ full-size preview on Space, and plugins for Tailscale, Dropbox and
+ LocalSend. It is also an Open and Save dialog for other applications
+ through xdg-desktop-portal.

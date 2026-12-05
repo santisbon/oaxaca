@@ -1,0 +1,20 @@
+#!/usr/bin/make -f
+
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all
+
+%:
+	dh $@ --buildsystem=cmake
+
+# The tests load the real QML offscreen, as folio's bin/test does, but one test program at a
+# time so a timing check is not run under the load of the others. They write their
+# settings and caches under HOME and XDG_RUNTIME_DIR, which the build chroot does not provide.
+override_dh_auto_test:
+	mkdir -p debian/test-home debian/test-runtime
+	chmod 0700 debian/test-runtime
+	HOME=$(CURDIR)/debian/test-home XDG_RUNTIME_DIR=$(CURDIR)/debian/test-runtime \
+	QT_QPA_PLATFORM=offscreen dh_auto_test --no-parallel
+
+# Folio's own install rules ship the licence a second time under /usr/share/licenses, which
+# Debian keeps in debian/copyright.
+execute_after_dh_auto_install:
+	rm -r debian/folio/usr/share/licenses

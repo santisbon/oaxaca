@@ -1,0 +1,30 @@
+Description: Take the zoomed drag picture after the tile has been resized
+ FileTile captures its picture with grabToImage() as soon as the zoom changes.
+ Before Qt 6.12, grabToImage() without a size fixes the image size when it is
+ called (qtdeclarative src/quick/items/qquickitemgrabresult.cpp: textureSize
+ is set from the item size in create()); Qt 6.12 reads the item size when the
+ frame is set up. On Ubuntu 26.10 (Qt 6.11.2) the handler can run before
+ artBox's width binding, so the picture kept the 1x size (128 pixels for 256)
+ and fileTileZoomDragHotspotAndDropAction failed. Qt.callLater takes it after
+ the bindings have run, which gives the same picture on either Qt.
+Author: santisbon <santisbon@users.noreply.github.com>
+Forwarded: no
+Last-Update: 2026-12-05
+---
+--- a/src/FileTile.qml
++++ b/src/FileTile.qml
+@@ -147,8 +147,12 @@
+ 
+     onZoomChanged: {
+         tile.dragImage = ""
+-        if (hover.hovered)
+-            dragPicture.capture(artBox)
++        // Taken once the zoom has resized artBox: Qt before 6.12 sizes a grab
++        // when it is asked for, and artBox's size binding may not have run yet.
++        Qt.callLater(function () {
++            if (hover.hovered)
++                dragPicture.capture(artBox)
++        })
+     }
+ 
+     HoverHandler {

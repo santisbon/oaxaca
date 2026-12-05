@@ -1,0 +1,8 @@
+# Read by scripts/build.sh for packages in "3.0 (quilt)" format: folio's tag tarball and its
+# SHA-256, the one Omarchy's recipe records (omacom/omarchy-pkgs, pkgbuilds/folio/PKGBUILD), which
+# matched sha256sum on the download on 2026-12-05.
+URL=https://github.com/omacom/folio/archive/refs/tags/v0.8.5.tar.gz
+SHA256=50827a54fe2f8a8c9e4bdb25cfa1cadb81fb83e8e068356fcc49790be82455ea
+
+# make upstream-check compares omacom/folio's latest release with debian/changelog.
+RELEASES=omacom/folio
