@@ -123,6 +123,18 @@ install -D -m 0644 "$R/default/polkit-1/rules.d/$id-global-dns.rules" "$config/u
 # before udisks2's own 80-udisks2.rules, which sets UDISKS_IGNORE for other devices.
 install -D -m 0644 "$R/default/udev/rules.d/$id-snapd-syscheck.rules" "$config/usr/lib/udev/rules.d/79-$id-snapd-syscheck.rules"
 install -m 0755 "$R/default/systemd/system-sleep/unmount-fuse" "$config/usr/lib/systemd/system-sleep/unmount-fuse"
+# The intel-lpmd wake-boost sleep hook: it acts only where intel_lpmd runs, on the CPU models
+# whose lpmd config confines work to the LP-E cores, and does nothing elsewhere.
+install -m 0755 "$R/default/systemd/system-sleep/$id-intel-lpmd-wake-boost" "$config/usr/lib/systemd/system-sleep/$id-intel-lpmd-wake-boost"
+# The sleep-stats hook records battery energy and sleep residency across each suspend for the
+# power panel's last-sleep drain ($id-battery-status reads what it writes).
+install -m 0755 "$R/default/systemd/system-sleep/$id-sleep-stats" "$config/usr/lib/systemd/system-sleep/$id-sleep-stats"
+# ALSA UCM profile for the HP ZBook Ultra G3a's speakers and microphones, which the installed
+# alsa-ucm-conf has none for (its own file names, so no path is shared with that package). The
+# tree's MediaTek and Qualcomm profiles are for ARM machines and are not installed.
+install -d "$config/usr/share/alsa/ucm2/AMD/amd-soundwire" "$config/usr/share/alsa/ucm2/conf.d/amd-soundwire"
+cp -a "$R/default/alsa/ucm2/AMD/amd-soundwire/." "$config/usr/share/alsa/ucm2/AMD/amd-soundwire/"
+cp -a "$R/default/alsa/ucm2/conf.d/amd-soundwire/." "$config/usr/share/alsa/ucm2/conf.d/amd-soundwire/"
 # systemd-oomd's scope (docs/6, choice 45): only the user's apps (app.slice) are kill candidates,
 # and the user manager, which Ubuntu's systemd-oomd marks, is set back to auto.
 install -D -m 0644 "$R/default/systemd/user/app.slice.d/10-oomd.conf" "$config/usr/lib/systemd/user/app.slice.d/10-oomd.conf"
