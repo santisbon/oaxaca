@@ -1,0 +1,46 @@
+#!/bin/sh
+set -e
+
+# On removal, once the service is stopped: delete the firmware files the fetcher wrote (listed in its
+# state), leaving any another package has installed since. A fetch waiting on the lock gives up once
+# it sees the removal marker, rather than writing after removal.
+cleanup_files() {
+	state=$1
+	failed=0
+	if [ -f "$state/installed-files" ]; then
+		while IFS= read -r f || [ -n "$f" ]; do
+			[ -n "$f" ] || continue
+			dpkg -S "/usr/lib/firmware/facetimehd/$f" >/dev/null 2>&1 && continue
+			rm -f "/usr/lib/firmware/facetimehd/$f" "/usr/lib/firmware/facetimehd/.$f.new" || failed=1
+		done <"$state/installed-files"
+	fi
+	if [ "$failed" -eq 0 ]; then
+		rm -rf "$state" 2>/dev/null || true
+	else
+		echo "Could not remove all FaceTime HD firmware files; keeping $state for retry."
+	fi
+}
+
+#DEBHELPER#
+
+# After debhelper's step above has stopped the service.
+if [ "$1" = remove ]; then
+	state=/var/lib/facetimehd-firmware-fetcher
+	lock_dir=/run/lock
+	lock_file=$lock_dir/facetimehd-firmware-fetcher.lock
+	mkdir -p "$lock_dir" 2>/dev/null || true
+	if touch /run/facetimehd-firmware-fetcher.removing 2>/dev/null &&
+		[ -d "$lock_dir" ] && [ ! -L "$lock_file" ] && { [ ! -e "$lock_file" ] || [ -f "$lock_file" ]; } && (
+		if ! flock -w 120 9; then
+			echo "A FaceTime HD firmware fetch is still running; the files it fetched are left in /usr/lib/firmware/facetimehd."
+			exit 0
+		fi
+		cleanup_files "$state"
+	) 2>/dev/null 9>>"$lock_file"; then
+		:
+	elif [ -e "$state" ]; then
+		echo "Could not synchronize with a FaceTime HD firmware fetch; fetched files are left in /usr/lib/firmware/facetimehd."
+	fi
+fi
+
+exit 0

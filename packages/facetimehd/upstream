@@ -1,0 +1,6 @@
+# Read by scripts/build.sh for packages in "3.0 (quilt)" format: the tarball of patjak/facetimehd at
+# the commit Omarchy's recipe pins (omacom/omarchy-pkgs, pkgbuilds/facetimehd-dkms/PKGBUILD, 61
+# commits past tag 0.7.2), and its SHA-256, from sha256sum on the download on 2026-12-05. Omarchy's
+# recipe builds from git and records the checksum of its git checkout, not of this tarball.
+URL=https://github.com/patjak/facetimehd/archive/4159eef064e4170cbd94fd6c633cbd04bf589c4d.tar.gz
+SHA256=808602461767d0cffdaf16445125ce4d3d7871e127e8c45ea0aa4bba034e541a

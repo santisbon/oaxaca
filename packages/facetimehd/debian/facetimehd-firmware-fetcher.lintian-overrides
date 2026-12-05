@@ -1,0 +1,2 @@
+# facetimehd-firmware-fetcher is run by its service; upstream ships no manual page.
+facetimehd-firmware-fetcher: no-manual-page [usr/bin/facetimehd-firmware-fetcher]

@@ -1,0 +1,39 @@
+Source: facetimehd
+Section: kernel
+Priority: optional
+Maintainer: @MAINTAINER@
+Build-Depends:
+ debhelper-compat (= 13),
+ dh-sequence-dkms
+Standards-Version: 4.7.4
+Homepage: https://github.com/patjak/facetimehd
+Rules-Requires-Root: no
+
+Package: facetimehd-dkms
+Architecture: all
+Depends: ${misc:Depends},
+ facetimehd-firmware-fetcher
+Description: driver for the FaceTime HD (Broadcom 1570) webcam of Intel Macs, DKMS source
+ A reverse-engineered kernel driver for the PCIe FaceTime HD camera (PCI id
+ 14e4:1570) in Intel Macs from about 2013 to 2015, built for each installed
+ kernel by DKMS. The camera's firmware cannot be redistributed;
+ facetimehd-firmware-fetcher downloads it from Apple on the Mac itself.
+ .
+ Under Secure Boot the kernel loads a module built by DKMS only when it is
+ signed with a Machine Owner Key, so the driver loads only while the firmware
+ is not enforcing Secure Boot.
+
+Package: facetimehd-firmware-fetcher
+Architecture: all
+Depends: ${misc:Depends},
+ curl,
+ kmod,
+ xz-utils
+Description: fetches the FaceTime HD camera's firmware from Apple
+ Apple's licence forbids redistributing the firmware and sensor calibration
+ files of the FaceTime HD (Broadcom 1570) camera, so this package ships only a
+ fetcher. Its service, enabled by the desktop's hardware setup on a Mac with
+ the camera, downloads the needed byte ranges of Apple's macOS 10.12.6 update,
+ checks each against a SHA-256, extracts the files into
+ /usr/lib/firmware/facetimehd and loads the driver. Nothing is downloaded on
+ other hardware.

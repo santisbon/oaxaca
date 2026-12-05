@@ -1,0 +1,10 @@
+facetimehd (0.7.2+r61.g4159eef-0@DISTRO_ID@1) @BASE_SERIES@; urgency=medium
+
+  * Initial @DISTRO_NAME@ package of patjak/facetimehd at commit 4159eef0,
+    the commit Omarchy v4.6.0's recipe pins, with Omarchy's patch that clears
+    the PCI driver data after a failed probe, as facetimehd-dkms; and of
+    Omarchy's facetimehd-firmware-fetcher, which asks dpkg instead of pacman
+    whether another package owns a firmware file. Ubuntu's archive has
+    neither. The desktop installs them only while Secure Boot is off.
+
+ -- @MAINTAINER@  Sat, 05 Dec 2026 16:07:44 -0600

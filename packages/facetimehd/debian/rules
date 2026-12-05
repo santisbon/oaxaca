@@ -1,0 +1,34 @@
+#!/usr/bin/make -f
+
+include /usr/share/dpkg/pkg-info.mk
+
+# The module's DKMS version: the upstream part of the package version.
+VERSION = $(DEB_VERSION_UPSTREAM)
+SRC = debian/facetimehd-dkms/usr/src/facetimehd-$(VERSION)
+
+%:
+	dh $@
+
+# DKMS builds the module on each machine; nothing is compiled here. Upstream's Makefile needs the
+# kernel headers even to clean, so the clean step is skipped as well.
+override_dh_auto_clean:
+override_dh_auto_build:
+override_dh_auto_test:
+
+# The driver's sources as Omarchy's recipe installs them. Upstream's dkms.conf is replaced by
+# debian/facetimehd-dkms.dkms, without its CLEAN and MODULES_CONF keys, which dkms no longer reads,
+# as Omarchy's recipe drops them too (Ubuntu's kernel has no bdc_pci module to blacklist).
+override_dh_auto_install:
+	install -d $(SRC)
+	install -m 0644 Makefile *.c *.h $(SRC)/
+	install -D -m 0755 debian/extra/facetimehd-firmware-fetcher debian/facetimehd-firmware-fetcher/usr/bin/facetimehd-firmware-fetcher
+
+override_dh_dkms:
+	dh_dkms -V $(VERSION)
+
+# The desktop's hardware setup enables the service on a Mac with the camera (install/hardware/apple/
+# fix-facetimehd.sh in santisbon/omarchy). deb-systemd-invoke starts or restarts only an enabled unit,
+# so installing starts nothing and touches no network, and an upgrade restarts an enabled fetcher, so
+# a release that pins different files fetches them.
+override_dh_installsystemd:
+	dh_installsystemd --no-enable

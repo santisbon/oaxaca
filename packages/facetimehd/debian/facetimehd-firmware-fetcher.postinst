@@ -1,0 +1,11 @@
+#!/bin/sh
+set -e
+
+# A removal that stopped before finishing leaves its marker, which would make every fetch give up.
+if [ "$1" = configure ]; then
+	rm -f /run/facetimehd-firmware-fetcher.removing 2>/dev/null || true
+fi
+
+#DEBHELPER#
+
+exit 0

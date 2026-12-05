@@ -1,0 +1,54 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: facetimehd
+Source: https://github.com/patjak/facetimehd
+Comment:
+ The camera's firmware and calibration files are not part of this package:
+ Apple's licence forbids redistributing them, so facetimehd-firmware-fetcher
+ downloads them from Apple on the Mac that has the camera.
+
+Files: *
+Copyright: 2014 Patrik Jakobsson <patrik.r.jakobsson@gmail.com>
+           2015 Sven Schnelle <svens@stackframe.org>
+License: GPL-2.0-only
+
+Files: debian/*
+Copyright: 2026 santisbon <santisbon@users.noreply.github.com>
+License: GPL-2.0-only
+
+Files: debian/patches/0001-Clear-the-PCI-driver-data-when-a-probe-fails-after-s.patch
+Copyright: 2026 The Omarchy Authors
+License: GPL-2.0-only
+
+Files: debian/extra/* debian/facetimehd-firmware-fetcher.*
+Copyright: David Heinemeier Hansson
+License: MIT
+Comment: The fetcher, its service and its removal steps are Omarchy's
+ (omacom/omarchy-pkgs, pkgbuilds/facetimehd-firmware-fetcher), adapted to dpkg.
+
+License: GPL-2.0-only
+ This program is free software; you can redistribute it and/or modify it under
+ the terms of the GNU General Public License version 2 as published by the Free
+ Software Foundation.
+ .
+ On Debian systems, the complete text of the GNU General Public License version
+ 2 can be found in /usr/share/common-licenses/GPL-2.
+
+License: MIT
+ Permission is hereby granted, free of charge, to any person obtaining
+ a copy of this software and associated documentation files (the
+ "Software"), to deal in the Software without restriction, including
+ without limitation the rights to use, copy, modify, merge, publish,
+ distribute, sublicense, and/or sell copies of the Software, and to
+ permit persons to whom the Software is furnished to do so, subject to
+ the following conditions:
+ .
+ The above copyright notice and this permission notice shall be
+ included in all copies or substantial portions of the Software.
+ .
+ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+ EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+ MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+ NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+ LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
