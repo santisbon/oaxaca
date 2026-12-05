@@ -1,0 +1,12 @@
+#!/usr/bin/make -f
+# Generated from packages/themes-loops/debian/rules.in by scripts/render.py. Edit the .in file, not this one.
+
+%:
+	dh $@
+
+# Omarchy's recipe: each <theme>/<file> goes to the theme's backgrounds/loops/ folder.
+override_dh_auto_install:
+	set -e; for f in */*.mp4; do \
+	    theme=$${f%%/*}; \
+	    install -D -m 0644 "$$f" "debian/oaxaca-themes-loops/usr/share/oaxaca/themes/$$theme/backgrounds/loops/$${f#*/}"; \
+	done

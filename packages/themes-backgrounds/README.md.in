@@ -1,0 +1,8 @@
+# @DISTRO_ID@-themes-backgrounds
+
+The still backgrounds of each theme, installed under `/usr/share/@DISTRO_ID@/themes/<theme>/backgrounds/`. Omarchy v4.6.0 moved them out of its tree into this repository, so `@DISTRO_ID@-themes` no longer ships them. Files whose name contains "omarchy" (any case) are left out: the same rule `port/rename.sh` in `santisbon/omarchy` applies to `themes/*/backgrounds/`, for Omarchy's branded wallpapers. Packaged for @DISTRO_NAME@'s repository from [omacom/omarchy-themes-backgrounds](https://github.com/omacom/omarchy-themes-backgrounds).
+
+| Path | What |
+|---|---|
+| `upstream` | the tag tarball's URL and SHA-256 |
+| `debian/rules` | installs each `<theme>/<file>` under the theme's `backgrounds/` folder, as Omarchy's recipe does |

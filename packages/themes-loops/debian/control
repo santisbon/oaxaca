@@ -1,0 +1,18 @@
+# Generated from packages/themes-loops/debian/control.in by scripts/render.py. Edit the .in file, not this one.
+Source: oaxaca-themes-loops
+Section: x11
+Priority: optional
+Maintainer: santisbon <santisbon@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.7.4
+Homepage: https://github.com/omacom/omarchy-themes-loops
+Rules-Requires-Root: no
+
+Package: oaxaca-themes-loops
+Architecture: all
+Multi-Arch: foreign
+Depends: ${misc:Depends}
+Description: live background loops for Oaxaca's themes
+ Looping videos that OWE plays as the background of the themes that have
+ one, while animations are on (the still is shown on battery), installed under
+ /usr/share/oaxaca/themes/<theme>/backgrounds/loops/.

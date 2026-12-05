@@ -1,0 +1,15 @@
+#!/usr/bin/make -f
+
+%:
+	dh $@
+
+# Omarchy's recipe: each <theme>/<file> goes to the theme's backgrounds/ folder.
+# The source package's own debian/ folder is not a theme. Stills named after Omarchy stay out,
+# as port/rename.sh in santisbon/omarchy deletes them.
+override_dh_auto_install:
+	set -e; for f in */*; do \
+	    case "$$f" in debian/*) continue ;; esac; \
+	    case "$${f##*/}" in *[Oo][Mm][Aa][Rr][Cc][Hh][Yy]*) continue ;; esac; \
+	    theme=$${f%%/*}; \
+	    install -D -m 0644 "$$f" "debian/@DISTRO_ID@-themes-backgrounds/usr/share/@DISTRO_ID@/themes/$$theme/backgrounds/$${f#*/}"; \
+	done

@@ -1,0 +1,8 @@
+# @DISTRO_ID@-themes-intros
+
+The intro videos OWE plays when a theme is selected, one or more per theme, installed under `/usr/share/@DISTRO_ID@/themes/<theme>/backgrounds/intros/`. Omarchy v4.6.0 moved them out of its tree into this repository, so `@DISTRO_ID@-themes` no longer ships them. Packaged for @DISTRO_NAME@'s repository from [omacom/omarchy-themes-intros](https://github.com/omacom/omarchy-themes-intros).
+
+| Path | What |
+|---|---|
+| `upstream` | the tag tarball's URL and SHA-256 |
+| `debian/rules` | installs each `<theme>/<file>` under the theme's `backgrounds/intros/` folder, as Omarchy's recipe does |

@@ -1,0 +1,7 @@
+@DISTRO_ID@-themes-loops (2026.11.30-0@DISTRO_ID@1) @BASE_SERIES@; urgency=medium
+
+  * Initial @DISTRO_NAME@ package of omacom/omarchy-themes-loops
+    2026.11.30: the live background loops of the themes, which
+    Omarchy v4.6.0 ships as a package of its own.
+
+ -- @MAINTAINER@  Sat, 05 Dec 2026 16:08:32 -0600

@@ -1,0 +1,8 @@
+# Read by scripts/build.sh for packages in "3.0 (quilt)" format: the tag tarball of omacom/omarchy-themes-intros
+# and its SHA-256, the one Omarchy's recipe records (omacom/omarchy-pkgs,
+# pkgbuilds/omarchy-themes-intros/PKGBUILD), which matched sha256sum on the download on 2026-12-05.
+URL=https://github.com/omacom/omarchy-themes-intros/archive/refs/tags/v2026.12.03.tar.gz
+SHA256=0c2850af8400ec55008320c70d9e22a07d0b19820a21da1fbbc919d20e7d607f
+
+# make upstream-check compares this repository's latest release with debian/changelog.
+RELEASES=omacom/omarchy-themes-intros

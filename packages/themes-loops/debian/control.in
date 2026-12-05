@@ -1,0 +1,17 @@
+Source: @DISTRO_ID@-themes-loops
+Section: x11
+Priority: optional
+Maintainer: @MAINTAINER@
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.7.4
+Homepage: https://github.com/omacom/omarchy-themes-loops
+Rules-Requires-Root: no
+
+Package: @DISTRO_ID@-themes-loops
+Architecture: all
+Multi-Arch: foreign
+Depends: ${misc:Depends}
+Description: live background loops for @DISTRO_NAME@'s themes
+ Looping videos that OWE plays as the background of the themes that have
+ one, while animations are on (the still is shown on battery), installed under
+ /usr/share/@DISTRO_ID@/themes/<theme>/backgrounds/loops/.

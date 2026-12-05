@@ -1,0 +1,11 @@
+#!/usr/bin/make -f
+
+%:
+	dh $@
+
+# Omarchy's recipe: each <theme>/<file> goes to the theme's backgrounds/loops/ folder.
+override_dh_auto_install:
+	set -e; for f in */*.mp4; do \
+	    theme=$${f%%/*}; \
+	    install -D -m 0644 "$$f" "debian/@DISTRO_ID@-themes-loops/usr/share/@DISTRO_ID@/themes/$$theme/backgrounds/loops/$${f#*/}"; \
+	done

@@ -1,0 +1,7 @@
+oaxaca-themes-loops (2026.11.30-0oaxaca1) stonking; urgency=medium
+
+  * Initial Oaxaca package of omacom/omarchy-themes-loops
+    2026.11.30: the live background loops of the themes, which
+    Omarchy v4.6.0 ships as a package of its own.
+
+ -- santisbon <santisbon@users.noreply.github.com>  Sat, 05 Dec 2026 16:08:32 -0600

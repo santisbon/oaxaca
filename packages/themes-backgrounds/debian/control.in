@@ -1,0 +1,22 @@
+Source: @DISTRO_ID@-themes-backgrounds
+Section: x11
+Priority: optional
+Maintainer: @MAINTAINER@
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.7.4
+Homepage: https://github.com/omacom/omarchy-themes-backgrounds
+Rules-Requires-Root: no
+
+Package: @DISTRO_ID@-themes-backgrounds
+Architecture: all
+Multi-Arch: foreign
+Depends: ${misc:Depends}
+Breaks: @DISTRO_ID@-themes (<< 4.6.0~)
+Replaces: @DISTRO_ID@-themes (<< 4.6.0~)
+Description: background stills for @DISTRO_NAME@'s themes
+ The still backgrounds of each theme, which the desktop shell cycles in
+ name order, installed under /usr/share/@DISTRO_ID@/themes/<theme>/backgrounds/.
+ Stills named after Omarchy are left out, as the desktop's rename leaves
+ them out of the themes.
+ .
+ @DISTRO_ID@-themes shipped these files until Omarchy v4.6.0.

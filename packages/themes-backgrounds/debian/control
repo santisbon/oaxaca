@@ -1,0 +1,23 @@
+# Generated from packages/themes-backgrounds/debian/control.in by scripts/render.py. Edit the .in file, not this one.
+Source: oaxaca-themes-backgrounds
+Section: x11
+Priority: optional
+Maintainer: santisbon <santisbon@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.7.4
+Homepage: https://github.com/omacom/omarchy-themes-backgrounds
+Rules-Requires-Root: no
+
+Package: oaxaca-themes-backgrounds
+Architecture: all
+Multi-Arch: foreign
+Depends: ${misc:Depends}
+Breaks: oaxaca-themes (<< 4.6.0~)
+Replaces: oaxaca-themes (<< 4.6.0~)
+Description: background stills for Oaxaca's themes
+ The still backgrounds of each theme, which the desktop shell cycles in
+ name order, installed under /usr/share/oaxaca/themes/<theme>/backgrounds/.
+ Stills named after Omarchy are left out, as the desktop's rename leaves
+ them out of the themes.
+ .
+ oaxaca-themes shipped these files until Omarchy v4.6.0.

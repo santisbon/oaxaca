@@ -1,0 +1,21 @@
+Source: @DISTRO_ID@-themes-intros
+Section: x11
+Priority: optional
+Maintainer: @MAINTAINER@
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.7.4
+Homepage: https://github.com/omacom/omarchy-themes-intros
+Rules-Requires-Root: no
+
+Package: @DISTRO_ID@-themes-intros
+Architecture: all
+Multi-Arch: foreign
+Depends: ${misc:Depends}
+Breaks: @DISTRO_ID@-themes (<< 4.6.0~)
+Replaces: @DISTRO_ID@-themes (<< 4.6.0~)
+Description: intro videos for @DISTRO_NAME@'s themes
+ The short videos OWE plays as a theme's background when the theme is
+ selected, one or more per theme, installed under
+ /usr/share/@DISTRO_ID@/themes/<theme>/backgrounds/intros/.
+ .
+ @DISTRO_ID@-themes shipped these files until Omarchy v4.6.0.
