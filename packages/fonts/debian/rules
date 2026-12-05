@@ -16,9 +16,8 @@ jetbrains = $(foreach f,$(faces),nerd/JetBrainsMonoNerdFont-$(f).ttf)
 override_dh_auto_build:
 	unzip -o -q -d nerd JetBrainsMono.zip $(notdir $(jetbrains))
 
-# The iA Writer TTFs sit at the top of the orig tarball, so they need no unpacking.
 override_dh_auto_install:
-	install -D -m 0644 -t $(dest) $(jetbrains) iAWriter*.ttf
+	install -D -m 0644 -t $(dest) $(jetbrains)
 
 override_dh_auto_clean:
 	rm -rf nerd
