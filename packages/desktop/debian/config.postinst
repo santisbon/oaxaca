@@ -88,7 +88,8 @@ case "$1" in
       touch "$marker"
     fi
     # The PATH for SSH commands (docs/6, choice 91): install/config/ssh-command-path.sh appends
-    # mise's shims and ~/.local/bin to PAM's PATH in /etc/security/pam_env.conf at install; systems
+    # the agent-account dispatchers, mise's shims and ~/.local/bin to PAM's PATH in
+    # /etc/security/pam_env.conf at install, and this line is the same one; systems
     # installed before that script came back have no such line, and migrations run as the user,
     # without root. On an upgrade, a system without the marker the script writes gets the same line
     # once, unless pam_env.conf already has a PATH line of its own (the administrator's). The
@@ -98,7 +99,7 @@ case "$1" in
     conf=/etc/security/pam_env.conf
     if [ -n "$2" ] && [ ! -e "$marker" ] && [ -f "$conf" ]; then
       if ! grep -qE '^PATH[[:space:]]' "$conf"; then
-        printf '\n# Oaxaca: give SSH commands and other non-shell logins the user-level tool paths\nPATH DEFAULT=${PATH}:@{HOME}/.local/share/mise/shims:@{HOME}/.local/bin\n' >> "$conf"
+        printf '\n# Oaxaca: give SSH commands and other non-shell logins the user-level tool paths\nPATH DEFAULT=${PATH}:@{HOME}/.local/state/oaxaca/agent-accounts/bin:@{HOME}/.local/share/mise/shims:@{HOME}/.local/bin\n' >> "$conf"
       fi
       mkdir -p /var/lib/oaxaca
       touch "$marker"
