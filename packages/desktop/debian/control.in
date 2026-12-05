@@ -20,12 +20,17 @@ Depends: ${misc:Depends},
  hyprland-preview-share-picker,
  localsend,
  ttfx,
- nwg-displays (>= 0.4.3),
  @DISTRO_ID@-hyprland-titlebars,
  owe,
  disktree,
  gliff,
  @DISTRO_ID@-speedtest,
+ folio,
+ qtengine,
+ @DISTRO_ID@-local-ai,
+ @DISTRO_ID@-themes-intros,
+ @DISTRO_ID@-themes-loops,
+ @DISTRO_ID@-themes-backgrounds,
  ffmpegthumbnailer,
  ${port:Depends}
 Suggests: @DISTRO_ID@-hw-legion, nvtop
@@ -50,7 +55,7 @@ Depends: ${misc:Depends},
  hyprsunset, xdg-terminal-exec, xdg-utils, xdg-user-dirs,
  desktop-file-utils, libglib2.0-bin, imagemagick, playerctl, brightnessctl,
  pamixer, qrencode, zbar-tools, tesseract-ocr, tesseract-ocr-eng, socat,
- wtype, udiskie, pciutils, usbutils
+ wtype, udisks2, pciutils, usbutils
 Conflicts: fdclone
 Description: @DISTRO_NAME@ command-line tools
  The @DISTRO_ID@-* commands Omarchy's bin/ directory holds, ported from

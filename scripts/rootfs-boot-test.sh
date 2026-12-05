@@ -379,7 +379,7 @@ journalctl -b -u $id-boot-test-prepare.service --no-pager -o cat | grep -iE 'fai
 grep -c 'Completed:' /var/log/$id-install.log | sed 's/^/apply-system completed scripts: /'
 grep 'Failed:' /var/log/$id-install.log | sed 's/^/apply-system: /'
 echo "version: \$($id-version 2>&1)"
-echo "packages: \$(dpkg-query -W -f='\${Package} \${Version}\n' $id-fonts asdcontrol hyprland-preview-share-picker nwg-displays 2>&1 | paste -sd'|')"
+echo "packages: \$(dpkg-query -W -f='\${Package} \${Version}\n' $id-fonts asdcontrol hyprland-preview-share-picker folio qtengine 2>&1 | paste -sd'|')"
 # The icon font keeps Omarchy's family name, "omarchy", for plugins written for Omarchy (docs/6, choice 86).
 echo "fonts: jetbrains=\$(fc-list | grep -c JetBrainsMonoNerdFont) icon=\$(fc-list : family | grep -cx omarchy)"
 echo "pam lock files: \$(ls /etc/pam.d/ | grep "^$id-lock" | paste -sd' ')"

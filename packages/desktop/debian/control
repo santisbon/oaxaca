@@ -21,12 +21,17 @@ Depends: ${misc:Depends},
  hyprland-preview-share-picker,
  localsend,
  ttfx,
- nwg-displays (>= 0.4.3),
  oaxaca-hyprland-titlebars,
  owe,
  disktree,
  gliff,
  oaxaca-speedtest,
+ folio,
+ qtengine,
+ oaxaca-local-ai,
+ oaxaca-themes-intros,
+ oaxaca-themes-loops,
+ oaxaca-themes-backgrounds,
  ffmpegthumbnailer,
  ${port:Depends}
 Suggests: oaxaca-hw-legion, nvtop
@@ -51,7 +56,7 @@ Depends: ${misc:Depends},
  hyprsunset, xdg-terminal-exec, xdg-utils, xdg-user-dirs,
  desktop-file-utils, libglib2.0-bin, imagemagick, playerctl, brightnessctl,
  pamixer, qrencode, zbar-tools, tesseract-ocr, tesseract-ocr-eng, socat,
- wtype, udiskie, pciutils, usbutils
+ wtype, udisks2, pciutils, usbutils
 Conflicts: fdclone
 Description: Oaxaca command-line tools
  The oaxaca-* commands Omarchy's bin/ directory holds, ported from
