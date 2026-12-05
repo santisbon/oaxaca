@@ -1,0 +1,6 @@
+fantasi (0.3.4-0@DISTRO_ID@1) @BASE_SERIES@; urgency=medium
+
+  * Initial @DISTRO_NAME@ package of fantasi 0.3.4, an Omarchy v4.6.0 app
+    offered in the Install menu; Ubuntu's archive has no package of it.
+
+ -- @MAINTAINER@  Sat, 05 Dec 2026 16:09:48 -0600

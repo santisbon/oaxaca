@@ -1,0 +1,47 @@
+Source: fantasi
+Section: graphics
+Priority: optional
+Maintainer: @MAINTAINER@
+Build-Depends:
+ debhelper-compat (= 13),
+ cmake,
+ qt6-base-dev,
+ qt6-declarative-dev,
+ qt6-shadertools-dev,
+ qml6-module-qtcore <!nocheck>,
+ qml6-module-qtmultimedia <!nocheck>,
+ qml6-module-qtquick <!nocheck>,
+ qml6-module-qtquick-controls <!nocheck>,
+ qml6-module-qtquick-effects <!nocheck>,
+ qml6-module-qtquick-layouts <!nocheck>,
+ qml6-module-qtquick-shapes <!nocheck>,
+ qml6-module-qtqml-workerscript <!nocheck>,
+ qt6-svg-plugins <!nocheck>,
+ fonts-noto-core <!nocheck>,
+ ffmpeg <!nocheck>
+Standards-Version: 4.7.4
+Homepage: https://github.com/omacom/fantasi
+Rules-Requires-Root: no
+
+Package: fantasi
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends},
+ ffmpeg,
+ qml6-module-qtcore,
+ qml6-module-qtmultimedia,
+ qml6-module-qtquick,
+ qml6-module-qtquick-controls,
+ qml6-module-qtquick-effects,
+ qml6-module-qtquick-layouts,
+ qml6-module-qtquick-shapes,
+ qml6-module-qtqml-workerscript,
+ qt6-svg-plugins,
+ qt6-wayland,
+ hicolor-icon-theme,
+ xdg-desktop-portal
+Recommends:
+ @DISTRO_ID@-local-ai
+Description: makes pictures, video and music with local models
+ Fantasi makes images, video clips and songs on the user's own machine
+ with the desktop's local models: describe a picture and refine it, start
+ from a picture of one's own, or combine up to four.

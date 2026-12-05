@@ -1,0 +1,42 @@
+# Generated from packages/flowtunes/debian/control.in by scripts/render.py. Edit the .in file, not this one.
+Source: flowtunes
+Section: sound
+Priority: optional
+Maintainer: santisbon <santisbon@users.noreply.github.com>
+Build-Depends:
+ debhelper-compat (= 13),
+ cmake,
+ qt6-base-dev,
+ qt6-declarative-dev,
+ qt6-shadertools-dev,
+ qml6-module-qtmultimedia <!nocheck>,
+ qml6-module-qtquick <!nocheck>,
+ qml6-module-qtquick-controls <!nocheck>,
+ qml6-module-qtquick-layouts <!nocheck>,
+ qml6-module-qtqml-workerscript <!nocheck>,
+ qt6-svg-plugins <!nocheck>,
+ fonts-noto-core <!nocheck>,
+ ffmpeg <!nocheck>,
+ dbus <!nocheck>
+Standards-Version: 4.7.4
+Homepage: https://github.com/omacom/flowtunes
+Rules-Requires-Root: no
+
+Package: flowtunes
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends},
+ ffmpeg,
+ qml6-module-qtmultimedia,
+ qml6-module-qtquick,
+ qml6-module-qtquick-controls,
+ qml6-module-qtquick-layouts,
+ qml6-module-qtqml-workerscript,
+ qt6-svg-plugins,
+ qt6-wayland,
+ hicolor-icon-theme
+Recommends:
+ oaxaca-local-ai
+Description: endless music in a chosen genre, made with a local model
+ Flowtunes plays music without end in the genre the user picks, made one
+ tune after another on the user's own machine with the desktop's local
+ music model, with the next two tunes ready ahead of the one playing.

@@ -1,0 +1,8 @@
+# Read by scripts/build.sh for packages in "3.0 (quilt)" format: flowtunes's tag tarball and its
+# SHA-256, the one Omarchy's recipe records (omacom/omarchy-pkgs, pkgbuilds/flowtunes/PKGBUILD), which
+# matched sha256sum on the download on 2026-12-05.
+URL=https://github.com/omacom/flowtunes/archive/refs/tags/v0.4.1.tar.gz
+SHA256=d419b34127192e06517ab999618ac5d7e6aaf2262c580b68a1834c95aa76cabb
+
+# make upstream-check compares omacom/flowtunes's latest release with debian/changelog.
+RELEASES=omacom/flowtunes
