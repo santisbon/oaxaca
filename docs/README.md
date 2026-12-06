@@ -400,7 +400,7 @@ scripts/
   build-prune.sh     deletes every build in build/ but the newest of each package (make prune; run by make release)
   repo-publish.sh    publishes build/ into the apt repository with aptly; refuses a published version with different content; --seed fills a new workstation's aptly database from the published repository
   version-check.sh   fails when a package directory changed since the last v* tag without a version bump (step 8)
-  upgrade-test.sh    upgrades the published packages to build/ in a throwaway chroot and runs the migrations (step 8)
+  upgrade-test.sh    upgrades the published packages to build/ in a throwaway chroot (step 8)
   upstream-check.sh  fails when a program repackaged from its GitHub release (RELEASES= in packages/*/upstream) has a newer release (make upstream-check)
   vendor-copyright.py  writes the debian/copyright paragraphs for a vendored Rust crate tree, from each crate's license field (texts in licenses/)
   rootfs-create.sh   builds the root filesystem tarball with mmdebstrap (steps 3, 4, 6 and 7; PROFILE=base|session|desktop|live)
@@ -565,7 +565,7 @@ VERSION_CHECK_TAG=<ref> scripts/version-check.sh   # compare against any ref
 
 ### `mmdebstrap` with `dpkg-scanpackages` (`make upgrade-test`)
 
-`scripts/upgrade-test.sh` is the N to N+1 test: N is the set of versions the published archive at `https://apt.oaxaca.page` offers, N+1 is `build/`. One mmdebstrap run (unshare mode, output `/dev/null`) installs the `minbase` variant plus, from the published archive, every package name that is both published and in `build/`; a script then runs inside the chroot: it creates a user from N's `/etc/skel` with a marker line in one of the user's files, points apt at `build/` (copied in as a flat file archive indexed by `dpkg-scanpackages`), runs `apt-get full-upgrade` with the options `oaxaca-update -y` uses, records versions, `dpkg --audit`, what apt would still upgrade and the unattended-upgrades origins, and, when `oaxaca-tools` is installed, drops a synthetic migration and runs `oaxaca-migrate` as the user. The report lands in `build/upgrade-test/report.txt` and the script compares it with its expectations. The run uses the same package cache as `make rootfs`, `build/apt-cache/`.
+`scripts/upgrade-test.sh` is the N to N+1 test: N is the set of versions the published archive at `https://apt.oaxaca.page` offers, N+1 is `build/`. One mmdebstrap run (unshare mode, output `/dev/null`) installs the `minbase` variant plus, from the published archive, every package name that is both published and in `build/`; a script then runs inside the chroot: it creates a user from N's `/etc/skel` with a marker line in one of the user's files, points apt at `build/` (copied in as a flat file archive indexed by `dpkg-scanpackages`), runs `apt-get full-upgrade` with the options `oaxaca-update -y` uses, and records versions, `dpkg --audit`, what apt would still upgrade and the unattended-upgrades origins. The migrations need a running system (systemd, the kernel's `/sys`), so `make session-upgrade-test` runs them in a booted VM instead. The report lands in `build/upgrade-test/report.txt` and the script compares it with its expectations. The run uses the same package cache as `make rootfs`, `build/apt-cache/`.
 
 ```
 make upgrade-test                  # needs build/*.deb and network access to the published archive
@@ -643,7 +643,7 @@ Ubuntu archive + build/{archive-keyring,apt-source,base[,nvidia,session,quickshe
                                                 tar + mke2fs (+ Omarchy's shell/ for the session profile; /etc/skel and apply-system for desktop) ──▶ ext4 image ──qemu──▶ boot checks   (make rootfs-test)
                                                 tar + unshare/chroot ──▶ ubuntu-drivers devices, oaxaca-drivers-install --show, apt --simulate   (make drivers-check)
 
-https://apt.oaxaca.page (N) + build/*.deb (N+1) ──mmdebstrap (minbase + N), apt-get full-upgrade, oaxaca-migrate──▶ build/upgrade-test/report.txt   (make upgrade-test)
+https://apt.oaxaca.page (N) + build/*.deb (N+1) ──mmdebstrap (minbase + N), apt-get full-upgrade──▶ build/upgrade-test/report.txt   (make upgrade-test)
 https://apt.oaxaca.page (N, desktop tarball) + build/*.deb (N+1) ──qemu: log in on N, oaxaca-update -y inside the session──▶ desktop checks on N+1   (make session-upgrade-test)
 
 desktop tarball (the installed system) + live tarball (PROFILE=live: desktop + casper + oaxaca-live + oaxaca-installer) + the NVIDIA driver pool (apt download) ──mksquashfs (two layers: the desktop, then what the live tarball adds), signed shim and GRUB into a FAT image, xorriso──▶ build/iso/oaxaca-26.10-amd64.iso (+ -test.iso)   (make iso)
@@ -823,7 +823,7 @@ What `make release` does, stopping at the first failure:
 4. Runs `make upstream-check` and reports a newer release of a repackaged program without stopping.
 5. Builds the desktop and live root filesystems, then boots the live one in QEMU (`make rootfs PROFILE=desktop`, `make rootfs`, `make rootfs-test`: the base, session and desktop checks).
 6. Builds the ISO, after checking that the desktop and live root filesystems hold the same version of every package they share (the security servers' check above), and boots it under OVMF with Secure Boot on, then off (`make iso`, `make iso-test`, `make iso-test SECURE_BOOT=off`), then installs it on an encrypted btrfs disk and factory-resets it (`make factory-reset-test`).
-7. Upgrades the published packages to `build/`'s in a throwaway chroot, migrations included (`make upgrade-test`), then boots the published desktop and updates it to `build/`'s inside its running session (`make session-upgrade-test`).
+7. Upgrades the published packages to `build/`'s in a throwaway chroot (`make upgrade-test`), then boots the published desktop and updates it to `build/`'s inside its running session, migrations included (`make session-upgrade-test`).
 8. Commits this repository with `git add -A` and pushes. git opens the editor with the release commit's message already filled in, the same message `make release-message` prints (step 5 of [Before each release](#before-each-release)): saving the file accepts the message, and emptying the file stops the release. The message names the desktop's version and each other package step 3 built, short names without the `oaxaca-` prefix, in the form of the commit of 2026-10-18:
 
    ```

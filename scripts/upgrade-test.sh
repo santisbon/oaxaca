@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # upgrade-test.sh: upgrade the published packages to the ones in build/ inside a throwaway
-# chroot, and run the migrations for a user who existed before (roadmap step 8).
+# chroot, and check that a user who existed before keeps their files (roadmap step 8). The
+# migrations need a running system (systemd, the kernel's /sys) that a chroot lacks: make
+# session-upgrade-test runs them in a booted VM.
 #
 # Anatomy: one mmdebstrap run in unshare mode (no root privileges) whose output is /dev/null,
 # so the only things written are a report and a log under build/upgrade-test/. "N" is what an
@@ -16,13 +18,11 @@
 #      index written by dpkg-scanpackages) and runs apt-get full-upgrade with the options
 #      <id>-update -y uses (the noninteractive frontend, --force-confdef, --force-confold).
 #      Then the script records the versions, dpkg --audit, what apt would still upgrade, the
-#      unattended-upgrades origins, and whether the marker line survived; when <id>-tools is
-#      installed, the script drops a synthetic migration into /usr/share/<id>/migrations, runs
-#      <id>-migrate as the user, and checks that the migration ran and nothing is pending.
+#      unattended-upgrades origins, and whether the marker line survived.
 #   3. The report is downloaded to build/upgrade-test/report.txt (the log beside it) and
 #      compared with the expectations at the end of this file; any mismatch exits non-zero.
-# Not covered: a running desktop (first-run, the shell), the kernel and the bootloader, which
-# are the boot tests' job. Before the first release the published set is small, so N is too.
+# Not covered: the migrations, a running desktop (first-run, the shell), the kernel and the
+# bootloader, which are the boot tests' job (make session-upgrade-test, make rootfs-test). Before the first release the published set is small, so N is too.
 #
 # Usage: scripts/upgrade-test.sh      (make upgrade-test; step 7 of make release)
 # Env:   UBUNTU_MIRROR, UBUNTU_SECURITY_MIRROR   as in rootfs-create.sh
@@ -185,29 +185,6 @@ if command -v lsb_release >/dev/null; then r "lsb_release: $(lsb_release -is 2>/
 r "unattended origins: $(apt-config dump Unattended-Upgrade::Allowed-Origins 2>/dev/null | sed -n 's/^.*:: "\(.*\)";$/\1/p' | paste -sd' ')"
 r "user config kept: $(grep -c "$id-upgrade-test marker" "$marker_file")"
 
-# Migrations, when the tools package is installed: a synthetic one proves the runner, the
-# per-user state and the marking; the desktop packages' real migrations run with it.
-if command -v "$id-migrate" >/dev/null; then
-  mdir=/usr/share/$id/migrations
-  mkdir -p "$mdir"
-  cat > "$mdir/9999999999.sh" <<EOF
-echo "$id-upgrade-test: synthetic migration"
-mkdir -p "\$HOME/.local/state/$id"
-echo ran > "\$HOME/.local/state/$id/upgrade-test-migration"
-EOF
-  # The migrations read OMARCHY_PATH, Omarchy's name, kept for plugins written for Omarchy
-  # (docs/6, choice 86).
-  as_tester() { runuser -u tester -- env -u XDG_CONFIG_HOME -u XDG_DATA_HOME -u XDG_STATE_HOME -u XDG_CACHE_HOME -u XDG_RUNTIME_DIR "HOME=$home" "OMARCHY_PATH=/usr/share/$id" PATH=/usr/local/bin:/usr/bin:/bin "$@"; }
-  r "migrations shipped: $(ls "$mdir"/*.sh 2>/dev/null | grep -vc 9999999999)"
-  r "migrations pending before: $(as_tester "$id-migrate" --pending 2>/dev/null | grep -c .)"
-  as_tester "$id-migrate"
-  r "migrate exit: $?"
-  r "migration ran: $(cat "$home/.local/state/$id/upgrade-test-migration" 2>/dev/null || echo no)"
-  r "migrations pending after: $(as_tester "$id-migrate" --pending 2>/dev/null | grep -c .)"
-  r "user config kept after migrations: $(grep -c "$id-upgrade-test marker" "$marker_file")"
-else
-  r "migrations: skipped ($id-tools is not installed at N)"
-fi
 r "=== UPGRADE-TEST END"
 exit 0
 INNER
@@ -259,18 +236,6 @@ check "^at build versions: yes$"
 check "^lsb_release: \($DISTRO_NAME $BASE_SERIES\|not installed\)$"
 check "^unattended origins: Ubuntu:$BASE_SERIES Ubuntu:$BASE_SERIES-security UbuntuESMApps:$BASE_SERIES-apps-security UbuntuESM:$BASE_SERIES-infra-security$"
 check "^user config kept: 1$"
-if grep -q '^migrate exit:' <<< "$reportc"; then
-  # Pending before the run: every migration the desktop packages ship (a user created from N's /etc/skel
-  # has run none) plus the synthetic one.
-  shipped=$(sed -n 's/^migrations shipped: //p' <<< "$reportc")
-  check "^migrations pending before: $((shipped + 1))$"
-  check "^migrate exit: 0$"
-  check "^migration ran: ran$"
-  check "^migrations pending after: 0$"
-  check "^user config kept after migrations: 1$"
-else
-  check "^migrations: skipped"
-fi
 check "^=== UPGRADE-TEST END$"
 if ((fail)); then echo "!! upgrade test FAILED"; exit 1; fi
 echo "== upgrade test passed (N: ${names[*]})"

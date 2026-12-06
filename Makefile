@@ -86,7 +86,7 @@ iso:               ## Build the live installation ISO (and its test variant) fro
 iso-test:          ## Boot the test ISO in QEMU under OVMF and check the live session: make iso-test [SECURE_BOOT=on|off]
 	SECURE_BOOT=$(SECURE_BOOT) scripts/iso-boot-test.sh
 
-upgrade-test:      ## Upgrade the published packages to build/ in a throwaway chroot and run the migrations (step 8)
+upgrade-test:      ## Upgrade the published packages to build/ in a throwaway chroot (step 8); the migrations run in session-upgrade-test
 	scripts/upgrade-test.sh
 
 session-upgrade-test: ## Boot the published desktop, update it to build/ inside its running session, and check the desktop
