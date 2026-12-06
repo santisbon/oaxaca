@@ -391,8 +391,9 @@ echo "pam lock files: \$(ls /etc/pam.d/ | grep "^$id-lock" | paste -sd' ')"
 echo "wifi powersave: \$(NetworkManager --print-config 2>/dev/null | grep -o '^wifi.powersave *= *[0-9]' | tail -n1 | tr -d ' ')"
 echo "ufw: \$(systemctl is-enabled ufw 2>/dev/null) \$(grep -o '^ENABLED=.*' /etc/ufw/ufw.conf) localsend=\$(grep -c '^-A ufw-user-input -p [a-z]* --dport 53317 -j ACCEPT' /etc/ufw/user.rules)"
 # Ubuntu's configuration where the desktop packages once carried Omarchy's (step 6, "Ubuntu's configuration"):
-# bash's own skel .bashrc with our .bash_aliases beside it, no zram device, no sysctl file of
-# ours, and unattended-upgrades enabled by its own postinst.
+# bash's own skel .bashrc with our .bash_aliases beside it, no zram device, and unattended-upgrades
+# enabled by its own postinst. The desktop packages ship five sysctl files in /etc/sysctl.d: ARP,
+# file watchers, MTU probing with BBR, desktop responsiveness and the NMI watchdog (docs/6).
 echo "ubuntu defaults: bashrc=\$(dpkg -S /etc/skel/.bashrc | cut -d: -f1) aliases=\$([ -f /etc/skel/.bash_aliases ] && echo yes || echo no) zram=\$([ -e /dev/zram0 ] && echo yes || echo no) sysctl=\$(ls /etc/sysctl.d | grep -c $id) auto-upgrades=\$(grep -c 'Unattended-Upgrade \"1\"' /etc/apt/apt.conf.d/20auto-upgrades 2>/dev/null)"
 # systemd-oomd's scope (step 6, choice 45): the user manager is not a kill candidate, the user's
 # app.slice is.
@@ -404,7 +405,7 @@ echo "tcp mtu probing: \$(sysctl -n net.ipv4.tcp_mtu_probing)"
 # The PATH for SSH commands (step 6, choice 91): apply-system's ssh-command-path.sh appends mise's
 # shims and ~/.local/bin to PAM's PATH. su runs Ubuntu's two pam_env passes, as sshd does, so its
 # session's PATH is the one an "ssh host cmd" session gets: Ubuntu's PATH, then the two directories.
-echo "pam ssh path line: \$(grep -cxF 'PATH DEFAULT=\${PATH}:@{HOME}/.local/share/mise/shims:@{HOME}/.local/bin' /etc/security/pam_env.conf)"
+echo "pam ssh path line: \$(grep -cxF 'PATH DEFAULT=\${PATH}:@{HOME}/.local/state/$id/agent-accounts/bin:@{HOME}/.local/share/mise/shims:@{HOME}/.local/bin' /etc/security/pam_env.conf)"
 echo "pam session path: \$(su tester -s /bin/sh -c 'echo \$PATH')"
 echo "font switch: \$(as_user sh -c 'mkdir -p /home/tester/.config/fontconfig && printf "%s\n" "<?xml version=\"1.0\"?><fontconfig><match target=\"pattern\"><test name=\"family\" qual=\"any\"><string>monospace</string></test><edit name=\"family\" mode=\"prepend_first\" binding=\"strong\"><string>Noto Mono</string></edit></match></fontconfig>" > /home/tester/.config/fontconfig/fonts.conf && fc-match monospace -f "%{family[0]}"; rm -f /home/tester/.config/fontconfig/fonts.conf')"
 echo "font list icon fonts: \$($id-font-list | grep -c -i -E 'material icons|font awesome')"
@@ -456,9 +457,9 @@ run_user $id-dns DHCP >>/tmp/dns.log 2>&1; echo "dns reset: \$(run_user $id-dns)
 echo "dns sudoers rule: \$(ls /etc/sudoers.d | grep -c dns)"
 # The core/apps split (step 6, "Core and apps"): none of the removed preinstalls, Docker or the
 # command-line preferences in the image (tmux and Neovim came back, choices 25 and 26, and btop,
-# choice 43, so they are not in the list); only the desktop packages' six entries: foot, imv, mpv and
-# Disk Usage for Omarchy's own apps, nwg-displays, which shadows the package's entry (choice 95),
-# and Omarchy 4.0.5's hidden link router, $id-browser.desktop (choice 101).
+# choice 43, so they are not in the list); only the nine launchers named in the desktop packages'
+# default/regions/global/applications: Activity Monitor, foot, Game Vibes, imv, mpv, and the
+# $id-agent, $id-browser, $id-launch-editor and $id-terminal entries.
 # The tools restored by choices 43 and 47, each by the command its callers run.
 echo "restored tools missing: [\$(for c in btop eza inxi lazygit starship zoxide ttfx swappy unzip gnome-calculator gnome-disks whois mise disktree; do command -v \$c >/dev/null || printf '%s ' \$c; done)]"
 # Both stores preconfigured (step 6, choice 17): snapd's socket enabled by its package, Flathub added
@@ -878,13 +879,13 @@ if [[ $profile == desktop ]]; then
   check "^inotify watches: 524288$"
   check "^tcp mtu probing: 1$"
   check "^pam ssh path line: 1$"
-  check "^pam session path: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/home/tester/.local/share/mise/shims:/home/tester/.local/bin$"
+  check "^pam session path: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/home/tester/.local/state/$DISTRO_ID/agent-accounts/bin:/home/tester/.local/share/mise/shims:/home/tester/.local/bin$"
   check "^font switch: Noto Mono$"
   check "^font list icon fonts: 0$"
   check "^mise source: https://mise.jdx.dev/deb$"
   check "^fingerprint profile: pam_exec.so quiet /usr/bin/$DISTRO_ID-hw-laptop-closed$"
   check "^pam key scope: gates=2 after-disable=0$"
-  check "^ubuntu defaults: bashrc=bash aliases=yes zram=no sysctl=3 auto-upgrades=1$"
+  check "^ubuntu defaults: bashrc=bash aliases=yes zram=no sysctl=5 auto-upgrades=1$"
   # OMARCHY_PATH keeps Omarchy's name, for plugins written for Omarchy (docs/6, choice 86).
   check "^session env: .*OMARCHY_PATH=/usr/share/$DISTRO_ID"
   check "^shell process: running$"
@@ -906,7 +907,7 @@ if [[ $profile == desktop ]]; then
   check "^dns provider: Cloudflare$"
   check "^dns reset: DHCP$"
   check "^dns sudoers rule: 0$"
-  check "^apps split: removed=0 launchers=5$"
+  check "^apps split: removed=0 launchers=9$"
   # The launcher hide list hides NVIDIA's settings launcher (docs/6, choice 89).
   check "^launcher hides nvidia-settings: 1$"
   check "^restored tools missing: \[\]$"

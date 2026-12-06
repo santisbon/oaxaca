@@ -103,7 +103,10 @@ Depends: ${misc:Depends},
  @DISTRO_ID@-session (>= 0.1.8),
  @DISTRO_ID@-tools (= ${binary:Version}),
  @DISTRO_ID@-themes (= ${binary:Version}),
- hicolor-icon-theme, fontconfig, bluez-tools, python3
+ hicolor-icon-theme, fontconfig, bluez-tools, python3,
+# The desktop's qtengine configuration sends Qt applications' file dialogs to the desktop portal
+# (Files answers them); Ubuntu ships Qt's portal platform theme separately from Qt.
+ qt6-xdgdesktopportal-platformtheme
 # Game Vibes installs nodejs itself the first time it opens (bin/@DISTRO_ID@-games-vibes-launch).
 Suggests: nodejs
 # The package ships the distro's SDDM theme, so it satisfies sddm's "Recommends:

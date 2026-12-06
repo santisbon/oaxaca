@@ -117,6 +117,11 @@ for unit in "$R"/default/systemd/user/*.service; do
   esac
   install -m 0644 "$unit" "$config/usr/lib/systemd/user/"
 done
+# The user timers too, as Omarchy's recipe installs the clock resync timer: first run enables
+# <id>-clock-resync.timer, which starts <id>-clock-resync.service when the clock jumps.
+for unit in "$R"/default/systemd/user/*.timer; do
+  install -m 0644 "$unit" "$config/usr/lib/systemd/user/"
+done
 # WirePlumber waits, at most five seconds, for SoundWire audio peripherals to finish enumerating,
 # so laptops such as the HP ZBook Ultra G3a keep their HiFi profile; it returns at once where there
 # is no SoundWire bus. Omarchy's camera-access wait, for Snapdragon laptops only, is not installed.

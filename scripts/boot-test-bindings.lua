@@ -39,6 +39,10 @@ hl = setmetatable({
   end,
   get_config = function() return nil end,
   get_active_window = function() return nil end,
+  -- Hyprland's hl.plugin is a table: hl.plugin.load(path) loads a plugin, which then appears as
+  -- hl.plugin.<name>. Loading does nothing here, so no plugin appears and the titlebars setup in
+  -- workspace-modes.lua stops at its "not hl.plugin.hyprbars" check.
+  plugin = { load = function() end },
 }, {
   __index = function() return function() return {} end end,
 })
