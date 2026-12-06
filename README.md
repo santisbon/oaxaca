@@ -22,9 +22,9 @@ The Mac support below is Omarchy's, adapted to Ubuntu, and the installer applies
 
 ## License
 
-Oaxaca's own files, the build scripts, configuration, packaging and documentation in this repository, are under the MIT license, copyright 2026 santisbon: see [LICENSE](LICENSE). The software Oaxaca installs keeps its own licenses. Ubuntu's packages carry theirs, and each package built in this repository lists its licenses, file by file, in its `debian/copyright`: the Omarchy desktop is MIT, like Omarchy itself, and the third-party programs Oaxaca packages keep their upstream licenses, such as GPL-2+ for `asdcontrol`, LGPL-3.0 for Quickshell and the SIL Open Font License for the fonts. The license covers the code, not the name Oaxaca.
+Oaxaca's own files, the build scripts, configuration, packaging and documentation in this repository, are under the MIT license, copyright 2026 santisbon: see [LICENSE](LICENSE). The software Oaxaca installs keeps its own licenses. Ubuntu's packages carry theirs, and each package built in this repository lists its licenses, file by file, in its `debian/copyright`: the Omarchy desktop is MIT, like Omarchy itself, and the third-party programs Oaxaca packages keep their own projects' licenses, such as GPL-2+ for `asdcontrol`, LGPL-3.0 for Quickshell and the SIL Open Font License for the fonts. The license covers the code, not the name Oaxaca.
 
 ## More
 
-- [docs/README.md](docs/README.md): the developer README. How Oaxaca is built, how the installed system differs from a stock Ubuntu in detail (software recommendations, Secure Boot, graphics, the Omarchy desktop and how Omarchy's plugins run on Ubuntu), and the status of each part of the project.
+- [docs/README.md](docs/README.md): the developer README. How Oaxaca is built, how the installed system differs from a stock Ubuntu in detail (software recommendations, Secure Boot, graphics, the Omarchy desktop and how Omarchy's plugins run on Ubuntu), and the status of each part of Oaxaca.
 - [docs/0 - plan.md](docs/0%20-%20plan.md): the plan and the reasoning behind Oaxaca's choices.

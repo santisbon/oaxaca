@@ -1,6 +1,6 @@
 AWSTemplateFormatVersion: "2010-09-09"
 # The distro's apt repository (dists/ and pool/): an S3 bucket holding the files, a CloudFront
-# distribution serving them over HTTPS at the repository's own host name (APT_HOST in
+# distribution serving them over HTTPS at the apt repository's own host name (APT_HOST in
 # distro.conf), the TLS certificate for that name, and the DNS records pointing the name at the
 # distribution. Deployed by scripts/apt-infra.sh (make apt-infra); filled by
 # scripts/repo-publish.sh (make publish). See infra/apt-repo/README.md.
@@ -14,7 +14,7 @@ Parameters:
     Description: The bucket's globally unique name (APT_S3_BUCKET in distro.conf)
   HostName:
     Type: String
-    Description: The repository's host name, such as apt.example.org (APT_HOST in distro.conf)
+    Description: The apt repository's host name, such as apt.example.org (APT_HOST in distro.conf)
   HostedZoneId:
     Type: AWS::Route53::HostedZone::Id
     Description: The Route 53 hosted zone of the host name's domain (APT_DOMAIN in distro.conf)

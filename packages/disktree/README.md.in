@@ -1,6 +1,6 @@
 # disktree
 
-Disktree, the graphical disk usage tool Omarchy v4.5.0 preinstalls, packaged for @DISTRO_NAME@'s repository from the project's own release build, as Omarchy's recipe does.
+Disktree, the graphical disk usage tool Omarchy v4.5.0 preinstalls, packaged for @DISTRO_NAME@'s apt repository from Disktree's own release build, as Omarchy's recipe does.
 
 | Path | What |
 |---|---|

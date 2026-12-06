@@ -1,2 +1,2 @@
-# @DISTRO_ID@-local-ai prints its own usage (@DISTRO_ID@-local-ai --help); upstream ships no manual page.
+# @DISTRO_ID@-local-ai prints its own usage (@DISTRO_ID@-local-ai --help); omacom/omarchy-local-ai ships no manual page.
 @DISTRO_ID@-local-ai: no-manual-page [usr/bin/@DISTRO_ID@-local-ai]

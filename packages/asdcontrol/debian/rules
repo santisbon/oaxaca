@@ -7,7 +7,7 @@ export DEB_BUILD_MAINT_OPTIONS = hardening=+all
 %:
 	dh $@
 
-# The upstream Makefile compiles and links in one step with CXXFLAGS only, so dpkg's
+# asdcontrol's Makefile compiles and links in one step with CXXFLAGS only, so dpkg's
 # CPPFLAGS and LDFLAGS (hardening) ride along in CXXFLAGS.
 override_dh_auto_build:
 	dh_auto_build -- CXXFLAGS="$(CPPFLAGS) $(CXXFLAGS) $(LDFLAGS)"
@@ -18,7 +18,7 @@ override_dh_auto_build:
 override_dh_auto_test:
 	visudo -c -f debian/asdcontrol.sudoers
 
-# The upstream "make install" copies the binary to /usr/local/bin and ignores DESTDIR;
+# asdcontrol's "make install" copies the binary to /usr/local/bin and ignores DESTDIR;
 # debian/install places the binary and the rule below places the sudoers file.
 override_dh_auto_install:
 

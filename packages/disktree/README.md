@@ -1,7 +1,7 @@
 <!-- Generated from packages/disktree/README.md.in by scripts/render.py. Edit the .in file, not this one. -->
 # disktree
 
-Disktree, the graphical disk usage tool Omarchy v4.5.0 preinstalls, packaged for Oaxaca's repository from the project's own release build, as Omarchy's recipe does.
+Disktree, the graphical disk usage tool Omarchy v4.5.0 preinstalls, packaged for Oaxaca's apt repository from Disktree's own release build, as Omarchy's recipe does.
 
 | Path | What |
 |---|---|

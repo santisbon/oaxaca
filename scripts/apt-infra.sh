@@ -3,7 +3,7 @@
 #
 # Anatomy: the aws-cli's "cloudformation deploy" sends infra/apt-repo/apt-repo.yaml to AWS
 # CloudFormation, which creates or updates the stack <id>-apt-repo in us-east-1: the bucket
-# APT_S3_BUCKET that holds the repository's files, a CloudFront distribution that serves them at
+# APT_S3_BUCKET that holds the apt repository's files, a CloudFront distribution that serves them at
 # APT_HOST over HTTPS, the TLS certificate for APT_HOST, and the A and AAAA records that point
 # APT_HOST at the distribution in the Route 53 hosted zone of APT_DOMAIN (all in distro.conf).
 # This script looks up that hosted zone's ID by APT_DOMAIN, so no zone ID is kept in the source

@@ -1,6 +1,6 @@
 # Read by scripts/build.sh. iphonebridge's own release .deb, published unchanged: build.sh
 # downloads it into build/ and checks it against the SHA-256, and make publish adds it to the
-# repository as it is, so the repository serves the same bytes as the GitHub release and apt runs
+# repository as it is, so Oaxaca's apt repository serves the same bytes as the GitHub release and apt runs
 # iphonebridge's own maintainer scripts (docs/6, choice 109). The SHA-256 is the digest GitHub
 # records for the release's file (gh release view v0.22.0 -R santisbon/iphonebridge, 2026-10-30).
 DEB=https://github.com/santisbon/iphonebridge/releases/download/v0.22.0/iphonebridge_0.22.0_all.deb

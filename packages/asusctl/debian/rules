@@ -18,7 +18,7 @@ override_dh_auto_build:
 	cargo build --frozen --release -p asusctl -p asusd -p asus-shutdown -p asusd-user
 
 # The install-asusd, -asusctl, -asus-shutdown, -asusd_user and install-data-asusd targets of
-# upstream's Makefile, spelled out so that nothing triggers a rebuild or the GUI's data.
+# asusctl's Makefile, spelled out so that nothing triggers a rebuild or the GUI's data.
 override_dh_auto_install:
 	install -D -m 0755 -t debian/asusctl/usr/bin target/release/asusd target/release/asusctl target/release/asus-shutdown target/release/asusd-user
 	install -D -m 0644 data/asusd.rules debian/asusctl/usr/lib/udev/rules.d/99-asusd.rules
@@ -46,7 +46,7 @@ override_dh_auto_test:
 override_dh_clean:
 	dh_clean -XCargo.toml.orig
 
-# Upstream's Makefile (asusctl, supergfxctl) has a distclean target that deletes vendor/, and
+# The Makefiles of asusctl and supergfxctl have a distclean target that deletes vendor/, and
 # dh_auto_clean runs it; debian/clean removes what the build writes instead.
 override_dh_auto_clean:
 

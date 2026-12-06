@@ -8,7 +8,7 @@
 # files it carried are either the distro's own (os-release), not applicable on Ubuntu
 # (faillock, nsswitch) or carried to a later step (cups, plymouthd.conf); SDDM's Wayland
 # greeter file is not here (the session package has it); migrations/ is shipped as the branch
-# carries it, which since 2026-10-11 is the port's own migrations only (its README).
+# carries it, which since 2026-10-11 is branch @OMARCHY_PORT_REF@'s own migrations only (its README).
 set -euo pipefail
 R=${1:?renamed tree}
 id=@DISTRO_ID@

@@ -137,7 +137,7 @@ rm -f "$fake/boot/efi/EFI/ubuntu/grub.cfg"; : > "$fake/etc/fstab"
 /usr/libexec/$id/loader-fallback "$fake" >/dev/null 2>&1; k3=$?
 echo "installer scripts exit: keep-previous-loader stale=$k1 none=$k2 loader-fallback=$k3"
 rm -rf "$fake"
-# The programs the port's keybindings and launchers run: the volume keys need pactl
+# The programs the desktop packages' keybindings and launchers run: the volume keys need pactl
 # (pulseaudio-utils), brightness needs brightnessctl, every application launch goes through
 # uwsm-app and the terminal through xdg-terminal-exec (volume keys did nothing on the Legion
 # laptop, 2026-10-11: pactl was missing).
@@ -149,7 +149,7 @@ echo "desktop tools missing: [${missing[*]}]"
 # Launch the terminal the way Super+Return does: Hyprland's exec dispatcher runs
 # oaxaca-launch-terminal (setsid uwsm-app -- xdg-terminal-exec) with the session's own
 # environment, as the keybinding would, then wait for the terminal's window. This Hyprland
-# takes its dispatches as Lua ("hl.dsp.exec_cmd(...)", the form the port's own scripts use);
+# takes its dispatches as Lua ("hl.dsp.exec_cmd(...)", the form the desktop packages' own scripts use);
 # the classic "dispatch exec <cmd>" is a Lua syntax error here. "Applications do not open"
 # was a laptop finding (2026-10-11); the lines after the count are for its cause.
 t0=$(date +%s%N)
@@ -160,7 +160,7 @@ echo "terminal window: $(as_user hyprctl clients -j 2>/dev/null | jq -r '[.[] | 
 echo "terminal id: $(as_user xdg-terminal-exec --print-id 2>&1 | head -1)"
 # What the shell's application menu runs; Nautilus is in the image and has its own window class.
 t0=$(date +%s%N)
-# The menu's own command (AppLibrary.launch in the port's shell calls oaxaca-launch-desktop).
+# The menu's own command (AppLibrary.launch in the desktop packages' shell calls oaxaca-launch-desktop).
 echo "launch decision: $(as_user oaxaca-launch-desktop --print org.gnome.Nautilus 2>&1 | sed -n 's/^runs on //p')"
 as_user hyprctl dispatch 'hl.dsp.exec_cmd("oaxaca-launch-desktop org.gnome.Nautilus")' >/dev/null 2>&1
 for _ in $(seq 1 300); do as_user hyprctl clients -j 2>/dev/null | jq -e '.[] | select(.class | test("nautilus"; "i"))' >/dev/null && break; sleep 0.2; done

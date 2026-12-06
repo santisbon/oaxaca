@@ -7,4 +7,4 @@ Hides the phantom `nvidia_0` backlight device on hybrid laptops whose internal p
 - `oaxaca-hybrid-backlight.service` runs it. The udev rule starts the unit on every backlight device add, which is what makes the hide survive resume from suspend: the NVIDIA driver unregisters `nvidia_0` on suspend and registers a new directory on resume.
 - Nothing is hidden when the NVIDIA GPU drives the panel (MUX or dGPU-only mode).
 
-Check: `cat /sys/class/backlight/nvidia_0/type` must fail with "No such file or directory" while the device is hidden, including after a resume. Background: the suspend baseline and the brightness bug analysis in the project docs.
+Check: `cat /sys/class/backlight/nvidia_0/type` must fail with "No such file or directory" while the device is hidden, including after a resume. Background: the suspend baseline and the brightness bug analysis in `santisbon/oaxaca`'s docs.

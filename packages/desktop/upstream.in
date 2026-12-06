@@ -1,4 +1,4 @@
-# The port of Omarchy: a git tree, not a tarball (see scripts/build.sh). UPSTREAM_DIR=<checkout>
+# Branch @OMARCHY_PORT_REF@ of @GITHUB_OWNER@/omarchy, Omarchy rewritten for Ubuntu: a git tree, not a tarball (see scripts/build.sh). UPSTREAM_DIR=<checkout>
 # in the environment builds from a local working tree instead, uncommitted changes included.
 GIT=@OMARCHY_FORK@
 REF=@OMARCHY_PORT_REF@

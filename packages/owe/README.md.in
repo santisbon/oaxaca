@@ -1,6 +1,6 @@
 # owe
 
-OWE, the wallpaper engine behind Omarchy v4.5.0's video backgrounds and theme intros, packaged for @DISTRO_NAME@'s repository. The package keeps the upstream name, as the policy says for third-party software we build from source.
+OWE, the wallpaper engine behind Omarchy v4.5.0's video backgrounds and theme intros, packaged for @DISTRO_NAME@'s repository. The package keeps the name OWE's own project uses, as the policy says for third-party software we build from source.
 
 | Path | What |
 |---|---|

@@ -2,7 +2,7 @@
 # Generated from packages/installer/sddm-last-user.in by scripts/render.py. Edit the .in file, not this one.
 # sddm-last-user: record the user the installer created as SDDM's last user in the target, so
 # the login screen's theme, which shows a password field and no user field, logs that user in
-# on the first boot. The theme also falls back to the first listed user (the port's
+# on the first boot. The theme also falls back to the first listed user (branch oaxaca's
 # default/sddm/<id>/Main.qml); this file is the second safeguard. SDDM keeps the state in
 # /var/lib/sddm/state.conf, section [Last], key User. The first boot on the Legion laptop on
 # 2026-10-12 rejected every password because the theme sent an empty user name.

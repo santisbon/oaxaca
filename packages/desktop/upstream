@@ -1,5 +1,5 @@
 # Generated from packages/desktop/upstream.in by scripts/render.py. Edit the .in file, not this one.
-# The port of Omarchy: a git tree, not a tarball (see scripts/build.sh). UPSTREAM_DIR=<checkout>
+# Branch oaxaca of santisbon/omarchy, Omarchy rewritten for Ubuntu: a git tree, not a tarball (see scripts/build.sh). UPSTREAM_DIR=<checkout>
 # in the environment builds from a local working tree instead, uncommitted changes included.
 GIT=https://github.com/santisbon/omarchy
 REF=oaxaca

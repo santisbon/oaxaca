@@ -37,7 +37,7 @@ The ISO's build time in UTC to the minute, such as `20261024.0412`. `scripts/iso
 | `scripts/iso-infra.sh` | looks up that hosted zone's ID, then runs the aws-cli's `cloudformation deploy` with the template as the stack `oaxaca-iso` | `make iso-infra` (create or update), `make iso-infra-check` (validate, show the stack, change nothing) |
 | `scripts/iso-publish.sh` | checks that `build/iso/oaxaca-26.10-amd64.iso` carries the [ISO version](#iso-version) in `build/iso/iso-version`, writes `SHA256SUMS`, signs it with the [apt signing key](#apt-signing-key)'s private key, uploads the ISO, the checksums, the archive key's public half and `latest.json`, deletes all but the newest `ISO_KEEP` ISOs, and checks what the host serves | `make iso-publish` (uploads), `make iso-publish ISO_PUBLISH_FLAGS=--dry-run` (checks and lists, uploads nothing); `make release` runs both, asking in between |
 
-The settings are in `distro.conf`, in shell syntax at the repository root: `ISO_S3_BUCKET=oaxaca-iso`, `ISO_HOST=get.oaxaca.page`, `ISO_URL=https://get.oaxaca.page` and `ISO_KEEP=2`. The stack uses the apt repository's region and aws-cli profile, `APT_S3_REGION=us-east-1` (CloudFront only uses certificates from `us-east-1`) and `APT_AWS_PROFILE=personal`, and the hosted zone of `APT_DOMAIN=oaxaca.page`.
+The settings are in `distro.conf`, in shell syntax at the root of `santisbon/oaxaca`: `ISO_S3_BUCKET=oaxaca-iso`, `ISO_HOST=get.oaxaca.page`, `ISO_URL=https://get.oaxaca.page` and `ISO_KEEP=2`. The stack uses the apt repository's region and aws-cli profile, `APT_S3_REGION=us-east-1` (CloudFront only uses certificates from `us-east-1`) and `APT_AWS_PROFILE=personal`, and the hosted zone of `APT_DOMAIN=oaxaca.page`.
 
 ## What the bucket holds
 

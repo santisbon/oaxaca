@@ -1,6 +1,6 @@
 # Generated from packages/desktop/debian/tools.lintian-overrides.in by scripts/render.py. Edit the .in file, not this one.
 # Omarchy's commands have no manual pages; each one prints its own usage, and the menu and
-# "oaxaca help" list them. Writing 400-odd pages is not this port's job.
+# "oaxaca help" list them. Writing 400-odd pages is not this package's job.
 oaxaca-tools: no-manual-page *
 # The first-run hooks are copied into the user's hook directory and run with bash
 # (oaxaca-hook-install, oaxaca-provision-first-run), never executed in place.

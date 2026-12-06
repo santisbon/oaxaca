@@ -2,7 +2,7 @@ Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: owe
 Source: https://github.com/omacom/owe
 Comment:
- On 2026-11-05 the repository holds no licence file. MIT is what Omarchy's
+ On 2026-11-05 omacom/owe holds no licence file. MIT is what Omarchy's
  recipe for the program records (omacom/omarchy-pkgs, pkgbuilds/owe/PKGBUILD).
 
 Files: *

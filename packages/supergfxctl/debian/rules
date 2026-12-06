@@ -15,7 +15,7 @@ override_dh_auto_build:
 	printf '[source.crates-io]\nreplace-with = "vendored-sources"\n\n[source.vendored-sources]\ndirectory = "vendor"\n' > .cargo/config.toml
 	cargo build --frozen --release
 
-# Upstream's Makefile install target, spelled out. The X11 configuration
+# supergfxctl's Makefile install target, spelled out. The X11 configuration
 # (90-nvidia-screen-G05.conf) is left out: the desktop runs no X server.
 override_dh_auto_install:
 	install -D -m 0755 -t debian/supergfxctl/usr/bin target/release/supergfxd target/release/supergfxctl
@@ -24,7 +24,7 @@ override_dh_auto_install:
 	install -D -m 0644 data/90-supergfxd-nvidia-pm.rules debian/supergfxctl/usr/lib/udev/rules.d/90-supergfxd-nvidia-pm.rules
 
 # Omarchy's Hybrid GPU toggle writes /etc/supergfxd.conf before it enables the service ("to
-# prevent hang on first boot"), so the package neither enables nor starts it. Upstream's
+# prevent hang on first boot"), so the package neither enables nor starts it. supergfxctl's
 # systemd preset, which would enable it, is not installed for the same reason.
 override_dh_installsystemd:
 	dh_installsystemd --no-enable --no-start
@@ -38,6 +38,6 @@ override_dh_auto_test:
 override_dh_clean:
 	dh_clean -XCargo.toml.orig
 
-# Upstream's Makefile (asusctl, supergfxctl) has a distclean target that deletes vendor/, and
+# The Makefiles of asusctl and supergfxctl have a distclean target that deletes vendor/, and
 # dh_auto_clean runs it; debian/clean removes what the build writes instead.
 override_dh_auto_clean:

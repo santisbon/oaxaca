@@ -9,13 +9,13 @@ SRC = debian/facetimehd-dkms/usr/src/facetimehd-$(VERSION)
 %:
 	dh $@
 
-# DKMS builds the module on each machine; nothing is compiled here. Upstream's Makefile needs the
+# DKMS builds the module on each machine; nothing is compiled here. patjak/facetimehd's Makefile needs the
 # kernel headers even to clean, so the clean step is skipped as well.
 override_dh_auto_clean:
 override_dh_auto_build:
 override_dh_auto_test:
 
-# The driver's sources as Omarchy's recipe installs them. Upstream's dkms.conf is replaced by
+# The driver's sources as Omarchy's recipe installs them. patjak/facetimehd's dkms.conf is replaced by
 # debian/facetimehd-dkms.dkms, without its CLEAN and MODULES_CONF keys, which dkms no longer reads,
 # as Omarchy's recipe drops them too (Ubuntu's kernel has no bdc_pci module to blacklist).
 override_dh_auto_install:

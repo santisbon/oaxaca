@@ -35,12 +35,12 @@
 #   /usr/share/omarchy in the test image) starts on our Quickshell and answers an IPC ping
 #   with its bar on screen as a layer surface (roadmap step 5), ubuntu-drivers runs, and
 #   <id>-drivers-install --show runs (choosing nothing: QEMU shows no NVIDIA GPU).
-#   desktop: the session checks, with the session started through the port's own session file
+#   desktop: the session checks, with the session started through the desktop packages' own session file
 #   (<id>.desktop) and the test user's home seeded from /etc/skel like a real user's; before
 #   SDDM starts, a oneshot unit runs "<id>-apply-system --install-user tester --first-install",
 #   the root-side setup the installer will run (install/config, hardware, post-install scripts;
 #   log in /var/log/<id>-install.log). Then: Hyprland loaded the ported configuration (the
-#   session has <ID>_PATH), the shell the port's autostart launched answers "<id>-shell shell
+#   session has <ID>_PATH), the shell the desktop packages' autostart launched answers "<id>-shell shell
 #   ping" and has its bar and background layers on screen, first-run finished (the done marker,
 #   the theme name file, the user units it enables), the lock-screen PAM files exist, a theme
 #   switch with "<id>-theme-set" takes effect live, the menu opens as a layer surface on
@@ -386,11 +386,11 @@ echo "pam lock files: \$(ls /etc/pam.d/ | grep "^$id-lock" | paste -sd' ')"
 # ufw on from the next boot, with LocalSend's port (step 6, choice 40): apply-system's firewall.sh
 # adds two rules to user.rules and sets ENABLED=yes; ufw.service already ran this boot, so the
 # rules load at the next one.
-# Wi-Fi power save off (step 6, choice 42): the port's conf.d file overrides Ubuntu's
+# Wi-Fi power save off (step 6, choice 42): the desktop packages' conf.d file overrides Ubuntu's
 # default-wifi-powersave-on.conf in NetworkManager's merged configuration.
 echo "wifi powersave: \$(NetworkManager --print-config 2>/dev/null | grep -o '^wifi.powersave *= *[0-9]' | tail -n1 | tr -d ' ')"
 echo "ufw: \$(systemctl is-enabled ufw 2>/dev/null) \$(grep -o '^ENABLED=.*' /etc/ufw/ufw.conf) localsend=\$(grep -c '^-A ufw-user-input -p [a-z]* --dport 53317 -j ACCEPT' /etc/ufw/user.rules)"
-# Ubuntu's configuration where the port once carried Omarchy's (step 6, "Ubuntu's configuration"):
+# Ubuntu's configuration where the desktop packages once carried Omarchy's (step 6, "Ubuntu's configuration"):
 # bash's own skel .bashrc with our .bash_aliases beside it, no zram device, no sysctl file of
 # ours, and unattended-upgrades enabled by its own postinst.
 echo "ubuntu defaults: bashrc=\$(dpkg -S /etc/skel/.bashrc | cut -d: -f1) aliases=\$([ -f /etc/skel/.bash_aliases ] && echo yes || echo no) zram=\$([ -e /dev/zram0 ] && echo yes || echo no) sysctl=\$(ls /etc/sysctl.d | grep -c $id) auto-upgrades=\$(grep -c 'Unattended-Upgrade \"1\"' /etc/apt/apt.conf.d/20auto-upgrades 2>/dev/null)"
@@ -421,7 +421,7 @@ echo "pam key scope: gates=\$pam_gates after-disable=\$(grep -c pam_u2f /etc/pam
 # The user's session environment, as the ported session file and uwsm set it up.
 echo "session env: \$(as_user systemctl --user show-environment 2>/dev/null | grep -E '^(OMARCHY_PATH|XDG_CURRENT_DESKTOP)=' | paste -sd' ')"
 echo "hyprland config: \$(run_user hyprctl -j getoption general:border_size 2>/dev/null | python3 -c 'import json,sys; d=json.load(sys.stdin); print("border_size=%s" % d.get("int"))' 2>/dev/null)"
-# The shell the port's autostart launched: its process, its IPC ping, its layers.
+# The shell the desktop packages' autostart launched: its process, its IPC ping, its layers.
 echo "shell process: \$(pgrep -u tester -f 'quickshell.*-p /usr/share/$id/shell' | head -1 | sed 's/.*/running/')"
 echo "shell ping: \$(run_user $id-shell shell ping 2>&1 | paste -sd'|')"
 echo "shell layers: [\$(run_user hyprctl -j layers 2>/dev/null | python3 -c '
@@ -456,13 +456,13 @@ run_user $id-dns DHCP >>/tmp/dns.log 2>&1; echo "dns reset: \$(run_user $id-dns)
 echo "dns sudoers rule: \$(ls /etc/sudoers.d | grep -c dns)"
 # The core/apps split (step 6, "Core and apps"): none of the removed preinstalls, Docker or the
 # command-line preferences in the image (tmux and Neovim came back, choices 25 and 26, and btop,
-# choice 43, so they are not in the list); only the port's six entries: foot, imv, mpv and
+# choice 43, so they are not in the list); only the desktop packages' six entries: foot, imv, mpv and
 # Disk Usage for Omarchy's own apps, nwg-displays, which shadows the package's entry (choice 95),
 # and Omarchy 4.0.5's hidden link router, $id-browser.desktop (choice 101).
 # The tools restored by choices 43 and 47, each by the command its callers run.
 echo "restored tools missing: [\$(for c in btop eza inxi lazygit starship zoxide ttfx swappy unzip gnome-calculator gnome-disks whois mise disktree; do command -v \$c >/dev/null || printf '%s ' \$c; done)]"
 # Both stores preconfigured (step 6, choice 17): snapd's socket enabled by its package, Flathub added
-# system-wide at install from the repository file Ubuntu's flatpak package ships.
+# system-wide at install from the Flathub repository file Ubuntu's flatpak package ships.
 echo "stores: snapd=\$(systemctl is-enabled snapd.socket 2>/dev/null) flathub=\$(flatpak remotes --system --columns=name 2>/dev/null | grep -cx flathub)"
 # snapd's start-up check image (a loop device backed by /tmp/syscheck-squashfs-*) is hidden from
 # udisks2 by the config package's udev rule, so udiskie does not ask for an administrator's
@@ -470,7 +470,7 @@ echo "stores: snapd=\$(systemctl is-enabled snapd.socket 2>/dev/null) flathub=\$
 img=\$(mktemp /tmp/syscheck-squashfs-XXXXXX); truncate -s 4K "\$img"; loopdev=\$(losetup --find --show "\$img"); udevadm settle; sleep 1
 echo "snapd check image: udev=\$(udevadm info -q property "\$loopdev" | grep -cx 'UDISKS_IGNORE=1') udisks=\$(busctl get-property org.freedesktop.UDisks2 /org/freedesktop/UDisks2/block_devices/\${loopdev#/dev/} org.freedesktop.UDisks2.Block HintIgnore 2>&1)"
 losetup -d "\$loopdev"; rm -f "\$img"
-# HEIC photos: libheif decodes HEVC only through a plugin (libheif-plugin-libde265, in the port's
+# HEIC photos: libheif decodes HEVC only through a plugin (libheif-plugin-libde265, in the desktop packages'
 # package list), and imv, Files' thumbnails (glycin-heif) and libvips all go through libheif. The
 # sample is a 16x16 mid-gray (#808080) HEIC made with ImageMagick (8-bit HEVC Main, 434 bytes);
 # vips avg decodes it and prints the mean pixel value on its last line; without the plugin, the last
@@ -709,7 +709,7 @@ if [ "$profile" = session ] || [ "$profile" = desktop ]; then
     echo "tester:!:20000:0:99999:7:::" >> "$root/etc/shadow"
     echo "tester:x:1001:" >> "$root/etc/group"
     echo "tester:!::" >> "$root/etc/gshadow"
-    # An installed user is an administrator: the sudo group, which the port's sudoers rules
+    # An installed user is an administrator: the sudo group, which the desktop packages' sudoers rules
     # (passwordless theme and DNS actions from the menu) are written for.
     sed -i 's/^sudo:x:27:$/sudo:x:27:tester/' "$root/etc/group"
     sed -i 's/^sudo:\*::$/sudo:*::tester/' "$root/etc/gshadow"

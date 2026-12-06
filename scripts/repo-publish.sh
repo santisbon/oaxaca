@@ -5,7 +5,7 @@
 # Anatomy: aptly keeps a database and a package pool under ~/.local/state/<id>/aptly. This
 # script adds the newest version of each package in build/ (.deb files and .dsc source packages,
 # chosen by dpkg's version order, so older builds still lying in build/ are never published) to
-# the local repo and removes every older version of those packages from it, so the repository
+# the local repo and removes every older version of those packages from it, so the apt repository
 # offers one version of each. It then removes what the tree no longer builds: packages whose
 # source has no directory under packages/, and binary packages left over from an older version
 # of a source (a binary package dropped from a control file); a release .deb published unchanged
@@ -59,7 +59,7 @@ done
 # below sees the published files byte for byte.
 if ((seed)); then
   if aptly repo show "$repo" >/dev/null 2>&1; then
-    echo "aptly's database already has the repository $repo: nothing to seed"
+    echo "aptly's database already has the aptly repository $repo: nothing to seed"
     exit 0
   fi
   keyring="$here/packages/archive-keyring/archive-keyring.gpg"
@@ -135,10 +135,10 @@ for key in "${!best_ver[@]}"; do
   aptly repo remove "$repo" "Name (= $name), \$Version (<< ${best_ver[$key]})" >/dev/null
 done
 
-# Drop what this tree no longer builds, so a dropped package leaves the repository instead of
+# Drop what this tree no longer builds, so a dropped package leaves the apt repository instead of
 # staying at its last version: every package whose source is not a directory under packages/
 # (kpmcore, after its rebuild was dropped), and every binary package built from another version
-# of a source than the one the repository now has (oaxaca-desktop-apps, dropped from the desktop's
+# of a source than the one the apt repository now has (oaxaca-desktop-apps, dropped from the desktop's
 # control file). The source names are the first word of each rendered debian/changelog.
 declare -A wanted
 for changelog in "$here"/packages/*/debian/changelog; do
@@ -153,12 +153,12 @@ while read -r src ver; do
   else
     query="\$Source ($src), !\$SourceVersion (= $ver)"
   fi
-  aptly repo remove "$repo" "$query" | sed -n 's/^\[-\] \(.*\) removed$/dropped from the repository: \1/p'
+  aptly repo remove "$repo" "$query" | sed -n 's/^\[-\] \(.*\) removed$/dropped from the apt repository: \1/p'
 done <<<"$sources"
 
 # The same for the release .debs published unchanged (DEB= in a package directory's upstream
-# file, today packages/iphonebridge): such a package has no source package in the repository, so
-# the loop above never sees it. A binary package that no source package in the repository builds
+# file, today packages/iphonebridge): such a package has no source package in the apt repository, so
+# the loop above never sees it. A binary package that no source package in the apt repository builds
 # stays only while an upstream file names it.
 declare -A wanted_deb
 for upstream in "$here"/packages/*/upstream; do
@@ -173,7 +173,7 @@ done <<<"$sources"
 orphans=$(aptly repo search -format='{{.Package}}' "$repo" "$query" 2>/dev/null | sort -u || true)
 for name in $orphans; do
   [[ -n ${wanted_deb[$name]:-} ]] && continue
-  aptly repo remove "$repo" "Name ($name)" | sed -n 's/^\[-\] \(.*\) removed$/dropped from the repository: \1/p'
+  aptly repo remove "$repo" "Name ($name)" | sed -n 's/^\[-\] \(.*\) removed$/dropped from the apt repository: \1/p'
 done
 
 base="$repo-$(date +%Y%m%dT%H%M%S)"

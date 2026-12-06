@@ -24,7 +24,7 @@ AWS CloudFormation creates AWS resources from a template, a YAML file that decla
 | `infra/budget/budget.yaml` | the [CloudFormation](#cloudformation-stack) template: one [budget](#aws-budgets) of `BUDGET_LIMIT_USD` a month for the account's total cost, with email alerts when the actual cost passes 80% and 100% of the limit and when the [forecasted cost](#forecasted-cost) passes 100% | |
 | `scripts/budget-infra.sh` | runs the aws-cli's `cloudformation deploy` with the template as the stack `oaxaca-budget`, passing the limit from `distro.conf` and the address from `BUDGET_EMAIL`, then prints the budget and its alerts | `BUDGET_EMAIL=<address> make budget-infra` (create or update), `make budget-infra-check` (validate, show the stack, change nothing) |
 
-`BUDGET_LIMIT_USD=50` is in `distro.conf`. The address is never in the repository: it comes from the environment, and the template marks it `NoEcho`, so CloudFormation does not show it in the stack's parameters either. The stack uses the apt repository's region and aws-cli profile, `APT_S3_REGION=us-east-1` and `APT_AWS_PROFILE=personal`.
+`BUDGET_LIMIT_USD=50` is in `distro.conf`. The address is never in `santisbon/oaxaca`: it comes from the environment, and the template marks it `NoEcho`, so CloudFormation does not show it in the stack's parameters either. The stack uses the apt repository's region and aws-cli profile, `APT_S3_REGION=us-east-1` and `APT_AWS_PROFILE=personal`.
 
 ## Setting it up, once
 

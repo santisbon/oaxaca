@@ -2,7 +2,7 @@
 
 *Wording revised 2026-10-05 to follow the documentation guidelines (terms defined before use, subjects named); measurements, facts and dates unchanged.*
 
-The plan says: before building anything, run `systemctl suspend` on the current Ubuntu 26.04.1 install with the lid open, with the lid closed, and docked to the Studio Display. Then a later sleep failure on the new distro can be blamed on the firmware or on the distro. This file holds that baseline. Raw logs stay outside the repo in `~/.local/state/oaxaca/suspend-baseline/`; only summaries go into this file.
+The plan says: before building anything, run `systemctl suspend` on the current Ubuntu 26.04.1 install with the lid open, with the lid closed, and docked to the Studio Display. Then a later sleep failure on the new distro can be blamed on the firmware or on the distro. This file holds that baseline. Raw logs stay outside `santisbon/oaxaca` in `~/.local/state/oaxaca/suspend-baseline/`; only summaries go into this file.
 
 ## Terms
 

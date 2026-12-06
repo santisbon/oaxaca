@@ -1,3 +1,3 @@
 # Generated from packages/local-ai/debian/lintian-overrides.in by scripts/render.py. Edit the .in file, not this one.
-# oaxaca-local-ai prints its own usage (oaxaca-local-ai --help); upstream ships no manual page.
+# oaxaca-local-ai prints its own usage (oaxaca-local-ai --help); omacom/omarchy-local-ai ships no manual page.
 oaxaca-local-ai: no-manual-page [usr/bin/oaxaca-local-ai]

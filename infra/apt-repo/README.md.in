@@ -1,6 +1,6 @@
 # The apt repository's hosting
 
-@DISTRO_NAME@'s apt repository, the packages Ubuntu's archive does not have, is stored in an Amazon S3 bucket and served at @APT_URL@ by Amazon CloudFront. This folder holds the definition of both, and of the certificate and DNS records that go with them; the scripts that create them and upload to the bucket are in `scripts/`. Nothing here goes into a package or the installation image: installed systems only read the repository over HTTPS, through the URL in `@DISTRO_ID@-apt-source`'s sources entry.
+@DISTRO_NAME@'s apt repository, the packages Ubuntu's archive does not have, is stored in an Amazon S3 bucket and served at @APT_URL@ by Amazon CloudFront. This folder holds the definition of both, and of the certificate and DNS records that go with them; the scripts that create them and upload to the bucket are in `scripts/`. Nothing here goes into a package or the installation image: installed systems only read the apt repository over HTTPS, through the URL in `@DISTRO_ID@-apt-source`'s sources entry.
 
 ## Terms
 
@@ -22,7 +22,7 @@ AWS CloudFormation creates AWS resources from a template, a YAML file that decla
 
 ### aptly
 
-The program that builds the repository on this workstation: it keeps a database of packages under `~/.local/state/@DISTRO_ID@/aptly`, and its `publish` writes the repository's two directories, `dists/` (the signed indexes apt reads first) and `pool/` (the `.deb` files and source packages), under `~/.local/state/@DISTRO_ID@/aptly/public/`.
+The program that builds the apt repository on this workstation: it keeps a database of packages under `~/.local/state/@DISTRO_ID@/aptly`, and its `publish` writes the apt repository's two directories, `dists/` (the signed indexes apt reads first) and `pool/` (the `.deb` files and source packages), under `~/.local/state/@DISTRO_ID@/aptly/public/`.
 
 ## Anatomy
 
@@ -32,17 +32,17 @@ The program that builds the repository on this workstation: it keeps a database 
 | `scripts/apt-infra.sh` | looks up that hosted zone's ID, then runs the aws-cli's `cloudformation deploy` with the template as the stack `@DISTRO_ID@-apt-repo` | `make apt-infra` (create or update), `make apt-infra-check` (validate, show the stack, change nothing) |
 | `scripts/repo-publish.sh` | adds the newest version of each package in `build/` to [aptly](#aptly), keeps one version of each, publishes and signs, then uploads `public/` to the bucket with the aws-cli's `s3 sync` | `make publish` (shows what an upload would change), `make publish PUBLISH_FLAGS=--push` (uploads) |
 
-The settings are in `distro.conf`, in shell syntax at the repository root:
+The settings are in `distro.conf`, in shell syntax at the root of `@GITHUB_OWNER@/@GITHUB_REPO@`:
 
 - `APT_S3_BUCKET=@APT_S3_BUCKET@` and `APT_S3_REGION=@APT_S3_REGION@`: the bucket. The region must be `us-east-1`, because CloudFront only uses certificates from that region and the whole stack lives in one region.
 - `APT_DOMAIN=@APT_DOMAIN@`: the domain whose Route 53 hosted zone gets the records. The domain must be registered and its hosted zone must exist in the same AWS account; registering the domain through Route 53 creates the zone.
-- `APT_HOST=@APT_HOST@` and `APT_URL=@APT_URL@`: the repository's host name and URL. `make render` writes `APT_URL` into `packages/archive-keyring/archive.sources`, the sources entry `@DISTRO_ID@-apt-source` installs.
+- `APT_HOST=@APT_HOST@` and `APT_URL=@APT_URL@`: the apt repository's host name and URL. `make render` writes `APT_URL` into `packages/archive-keyring/archive.sources`, the sources entry `@DISTRO_ID@-apt-source` installs.
 - `APT_S3_PUBLIC_READ=@APT_S3_PUBLIC_READ@`: `false` makes the distribution the bucket's only reader. The bucket policy grants `s3:GetObject` to that one distribution, and S3's Block Public Access refuses any policy that would make the bucket public, so a request to the bucket's own REST endpoint, `https://@APT_S3_BUCKET@.s3.@APT_S3_REGION@.amazonaws.com`, gets 403. `true` would let anyone read that endpoint as well.
 - `APT_AWS_PROFILE=@APT_AWS_PROFILE@`: the aws-cli profile, from `~/.aws/config`; the `AWS_PROFILE` environment variable overrides it.
 
 ## What CloudFront caches
 
-The repository's two directories change differently, so the distribution treats them differently:
+The apt repository's two directories change differently, so the distribution treats them differently:
 
 - **`dists/` is never cached** (AWS's managed `CachingDisabled` cache policy): every request goes to the bucket. `dists/@BASE_SERIES@/InRelease` lists every index file in `dists/` with its size and SHA-256, and apt refuses an index whose hash differs. Each publish rewrites all of them, so an edge server holding an `InRelease` from one publish and a `Packages` file from another would make `apt update` fail with "Hash Sum mismatch".
 - **`pool/` is cached** (AWS's managed `CachingOptimized` cache policy, one day by default): a file in `pool/` is named after its package's name, version and architecture, such as `pool/main/n/nwg-displays/nwg-displays_0.5.0-0oaxaca1_all.deb`. A new build has a new version and therefore a new file, and `make publish` refuses to upload different content under a name that is already published. A cached copy is therefore never out of date. That refusal has no override: an override would let an edge server keep serving the old file under the same name.
@@ -55,7 +55,7 @@ The repository's two directories change differently, so the distribution treats 
    ```sh
    make apt-infra
    ```
-   A first deploy waits until Certificate Manager has validated the certificate through a DNS record it adds to the hosted zone, and until CloudFront has rolled the distribution out. The last line printed is the repository URL, which must equal `APT_URL`.
+   A first deploy waits until Certificate Manager has validated the certificate through a DNS record it adds to the hosted zone, and until CloudFront has rolled the distribution out. The last line printed is the apt repository's URL, which must equal `APT_URL`.
 4. Publish (next section).
 
 ## Publishing
@@ -73,7 +73,7 @@ curl -sI @APT_URL@/dists/@BASE_SERIES@/InRelease | head -1   # HTTP/2 200
 
 ## Why CloudFront
 
-apt reads the repository at a host name in a domain of our own, `@APT_HOST@`, not at a URL that names the storage, such as the bucket's REST endpoint. Every installed system's sources entry, `/etc/apt/sources.list.d/@DISTRO_ID@.sources` from `@DISTRO_ID@-apt-source`, names that URL, so a URL that named the storage would have to change on every installed system whenever the storage changed. S3 alone cannot serve our own name over HTTPS: AWS's documentation, "Website endpoints" (read 2026-10-13), says "Amazon S3 website endpoints do not support HTTPS or access points", and the REST endpoint presents only Amazon's own certificate. CloudFront serves the name with our certificate, and its edge servers answer repeated downloads of `pool/` files without the bucket.
+apt reads the apt repository at a host name in a domain of our own, `@APT_HOST@`, not at a URL that names the storage, such as the bucket's REST endpoint. Every installed system's sources entry, `/etc/apt/sources.list.d/@DISTRO_ID@.sources` from `@DISTRO_ID@-apt-source`, names that URL, so a URL that named the storage would have to change on every installed system whenever the storage changed. S3 alone cannot serve our own name over HTTPS: AWS's documentation, "Website endpoints" (read 2026-10-13), says "Amazon S3 website endpoints do not support HTTPS or access points", and the REST endpoint presents only Amazon's own certificate. CloudFront serves the name with our certificate, and its edge servers answer repeated downloads of `pool/` files without the bucket.
 
 Why not GitHub Pages: GitHub refuses files over 100 MB (`@DISTRO_ID@-themes` is 111 MB, the fonts and desktop source tarballs 135 MB and 118 MB), and GitHub's "GitHub Pages limits" page says "Published GitHub Pages sites may be no larger than 1 GB"; the Pages checkout had already reached 758 MB. S3 has neither limit. Storage, requests and downloads are billed by AWS; see AWS's S3, CloudFront and Route 53 pricing pages for current prices.
 
@@ -83,4 +83,4 @@ The distribution has its own AWS WAF web ACL, `@DISTRO_ID@-apt-repo-waf`, define
 
 ## Teardown
 
-Deleting the stack removes the distribution, the certificate and the records, and keeps the bucket and its contents (`DeletionPolicy: Retain` in the template). Removing the repository for good is two steps: delete the stack (`aws cloudformation delete-stack --stack-name @DISTRO_ID@-apt-repo`), then empty and delete the bucket (`aws s3 rb s3://@APT_S3_BUCKET@ --force`).
+Deleting the stack removes the distribution, the certificate and the records, and keeps the bucket and its contents (`DeletionPolicy: Retain` in the template). Removing the apt repository for good is two steps: delete the stack (`aws cloudformation delete-stack --stack-name @DISTRO_ID@-apt-repo`), then empty and delete the bucket (`aws s3 rb s3://@APT_S3_BUCKET@ --force`).

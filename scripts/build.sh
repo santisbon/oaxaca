@@ -13,12 +13,12 @@
 # dpkg-source inside packages/<dir>, littering packages/ with .dsc and .tar.xz files.
 #
 # A package directory with an "upstream" file is a "3.0 (quilt)" package whose source is
-# not in the repository. The file is shell syntax, sourced by this script, and names the
+# not in santisbon/oaxaca. The file is shell syntax, sourced by this script, and names the
 # source in one of three ways:
 #   URL=<tarball url> SHA256=<hex>     one upstream tarball, downloaded once as
 #                                      build/<source>_<upstream version>.orig.tar.gz and
 #                                      checked against the SHA-256 (quickshell)
-#   GIT=<repository url> REF=<ref>     a git tree: the repository is cloned once under
+#   GIT=<repository url> REF=<ref>     a git tree: that git repository is cloned once under
 #   [DATE= COUNT= COMMIT= TAG=]        (optional: the commit's UTC date, its count of
 #                                      commits since TAG and its 8-digit hash, which the
 #                                      upstream version carries; the build fails when the
@@ -51,8 +51,8 @@
 #                                      (iphonebridge): downloaded once into build/ under its
 #                                      file name, <package>_<version>_<architecture>.deb, and
 #                                      checked against the SHA-256. No source package, no
-#                                      sbuild, no lintian: the repository serves the same bytes
-#                                      as the release, so apt runs the project's own maintainer
+#                                      sbuild, no lintian: the apt repository serves the same bytes
+#                                      as the release, so apt runs the release's own maintainer
 #                                      scripts. The package directory holds the upstream file
 #                                      and a README, no debian/
 # and may add:
@@ -78,7 +78,7 @@
 #
 # Usage: scripts/build.sh [packages/<dir> ...]     default: every directory under packages/
 # Env:   WITH_REPO=1     also enable the published apt repo inside the chroot, for packages
-#                        that build-depend on other packages of ours (needs the repo to be live).
+#                        that build-depend on other packages of ours (needs the apt repository to be live).
 #        UPSTREAM_DIR    for a GIT= package: build from this local tree instead of the ref.
 set -euo pipefail
 here=$(cd "$(dirname "$0")/.." && pwd)

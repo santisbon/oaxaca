@@ -2,7 +2,7 @@
 # Generated from packages/desktop/debian/rules.in by scripts/render.py. Edit the .in file, not this one.
 # Builds the five desktop packages from the ported Omarchy tree (see README.md and
 # debian/install-tree.sh). The tree arrives with Omarchy's names; the build copies what it
-# installs to debian/renamed/, runs the port's rename script on that copy with the identity
+# installs to debian/renamed/, runs branch oaxaca's rename script on that copy with the identity
 # from distro.conf, and installs from the copy.
 ID = oaxaca
 NAME = Oaxaca
@@ -26,7 +26,7 @@ override_dh_auto_build:
 	rm -rf $(R)
 	mkdir -p $(R)
 	# migrations/ too: install-tree.sh ships $(R)/migrations/*.sh. It was missing from this list until
-	# 2026-10-14, when the port's first migration came out of the package unshipped.
+	# 2026-10-14, when branch oaxaca's first migration came out of the package unshipped.
 	cp -a bin config default applications themes shell install etc port migrations logo.svg logo.txt icon.png icon.txt $(R)/
 	bash $(R)/port/rename.sh --tree $(R)
 	# Omarchy's "version" file is not maintained (policy, section 3); the package version is.

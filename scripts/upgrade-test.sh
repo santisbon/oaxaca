@@ -165,7 +165,7 @@ if apt-get -q update > /tmp/update.log 2>&1; then r "apt update: ok"; else r "ap
 r "upgradable before: $(apt list --upgradable 2>/dev/null | grep -c '^[^ ]*/')"
 apt list --upgradable 2>/dev/null | grep '/' | sed 's/^/   /'
 
-# The same apt-get call <id>-update -y makes (bin/omarchy-update-system-pkgs on the port branch).
+# The same apt-get call <id>-update -y makes (bin/omarchy-update-system-pkgs on branch oaxaca of santisbon/omarchy).
 apt-get -y -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold full-upgrade > /tmp/upgrade.log 2>&1
 rc=$?
 cat /tmp/upgrade.log
@@ -186,7 +186,7 @@ r "unattended origins: $(apt-config dump Unattended-Upgrade::Allowed-Origins 2>/
 r "user config kept: $(grep -c "$id-upgrade-test marker" "$marker_file")"
 
 # Migrations, when the tools package is installed: a synthetic one proves the runner, the
-# per-user state and the marking; the port's real migrations run with it.
+# per-user state and the marking; the desktop packages' real migrations run with it.
 if command -v "$id-migrate" >/dev/null; then
   mdir=/usr/share/$id/migrations
   mkdir -p "$mdir"
@@ -260,7 +260,7 @@ check "^lsb_release: \($DISTRO_NAME $BASE_SERIES\|not installed\)$"
 check "^unattended origins: Ubuntu:$BASE_SERIES Ubuntu:$BASE_SERIES-security UbuntuESMApps:$BASE_SERIES-apps-security UbuntuESM:$BASE_SERIES-infra-security$"
 check "^user config kept: 1$"
 if grep -q '^migrate exit:' <<< "$reportc"; then
-  # Pending before the run: every migration the port ships (a user created from N's /etc/skel
+  # Pending before the run: every migration the desktop packages ship (a user created from N's /etc/skel
   # has run none) plus the synthetic one.
   shipped=$(sed -n 's/^migrations shipped: //p' <<< "$reportc")
   check "^migrations pending before: $((shipped + 1))$"

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render every *.in file in the repo from distro.conf.
+"""Render every *.in file in santisbon/oaxaca from distro.conf.
 
 Anatomy: distro.conf holds the identity. This script reads it through bash (so quoting and
 ${VAR} references work), adds derived values, and replaces @KEY@ tokens in each *.in file,

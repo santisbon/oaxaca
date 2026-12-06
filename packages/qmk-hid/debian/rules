@@ -15,7 +15,7 @@ override_dh_auto_build:
 	printf '[source.crates-io]\nreplace-with = "vendored-sources"\n\n[source.vendored-sources]\ndirectory = "vendor"\n' > .cargo/config.toml
 	cargo build --frozen --release
 
-# The binary is qmk_hid, as upstream names it; the desktop's keyboard theming calls it so.
+# The binary is qmk_hid, as FrameworkComputer/qmk_hid names it; the desktop's keyboard theming calls it so.
 override_dh_auto_install:
 	install -D -m 0755 target/release/qmk_hid debian/qmk-hid/usr/bin/qmk_hid
 
@@ -33,6 +33,6 @@ override_dh_clean:
 override_dh_strip:
 	dh_strip --no-automatic-dbgsym
 
-# Upstream's Makefile (asusctl, supergfxctl) has a distclean target that deletes vendor/, and
+# The Makefiles of asusctl and supergfxctl have a distclean target that deletes vendor/, and
 # dh_auto_clean runs it; debian/clean removes what the build writes instead.
 override_dh_auto_clean:

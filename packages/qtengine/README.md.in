@@ -1,6 +1,6 @@
 # qtengine
 
-qtengine, the Qt platform theme Omarchy v4.6.0 colours Qt applications with, packaged for @DISTRO_NAME@'s repository. The package keeps the upstream name, as the policy says for third-party software we build from source, and holds the Qt 6 half of Omarchy's recipe only.
+qtengine, the Qt platform theme Omarchy v4.6.0 colours Qt applications with, packaged for @DISTRO_NAME@'s repository. The package keeps the name qtengine's own project uses, as the policy says for third-party software we build from source, and holds the Qt 6 half of Omarchy's recipe only.
 
 | Path | What |
 |---|---|

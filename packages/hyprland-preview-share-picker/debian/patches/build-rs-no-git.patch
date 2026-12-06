@@ -1,5 +1,5 @@
 Description: build.rs: set GIT_VERSION to a fixed string instead of asking git
- The upstream build.rs runs "git describe" and "git log" and panics when git is
+ hyprland-preview-share-picker's build.rs runs "git describe" and "git log" and panics when git is
  absent or the tree is not a git checkout, which is the case for a build from the
  release tarball. Omarchy's recipe (omacom/omarchy-pkgs,
  pkgbuilds/hyprland-preview-share-picker/PKGBUILD) replaces the file with this

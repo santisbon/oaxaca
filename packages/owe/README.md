@@ -1,7 +1,7 @@
 <!-- Generated from packages/owe/README.md.in by scripts/render.py. Edit the .in file, not this one. -->
 # owe
 
-OWE, the wallpaper engine behind Omarchy v4.5.0's video backgrounds and theme intros, packaged for Oaxaca's repository. The package keeps the upstream name, as the policy says for third-party software we build from source.
+OWE, the wallpaper engine behind Omarchy v4.5.0's video backgrounds and theme intros, packaged for Oaxaca's repository. The package keeps the name OWE's own project uses, as the policy says for third-party software we build from source.
 
 | Path | What |
 |---|---|

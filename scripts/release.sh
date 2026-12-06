@@ -13,7 +13,7 @@
 #     index. A package changed without a version bump is not built; repo-publish.sh's guard
 #     refuses its file if a build of it turns up.
 # The first failing step stops the release. Prompts: sudo (none expected), git's commit editor,
-# gpg's pinentry for the apt signing key passphrase (for the repository and the ISO's checksums), and
+# gpg's pinentry for the apt signing key passphrase (for the apt repository and the ISO's checksums), and
 # the questions before the apt repository's upload and the ISO's upload.
 #
 # Before running: commit the changes in ~/Projects/omarchy and in this repository (step 8 commits with git add -A,
@@ -36,7 +36,7 @@ source distro.conf
 fork=${OMARCHY_FORK_DIR:-$HOME/Projects/omarchy}
 changelog=packages/desktop/debian/changelog.in
 
-# The published versions, "<source> <version>" per line, from the repository's source index.
+# The published versions, "<source> <version>" per line, from the apt repository's source index.
 published=$(curl -fsSL "$APT_URL/dists/$BASE_SERIES/$APT_COMPONENT/source/Sources.gz" | gunzip | awk '/^Package:/ {p=$2} /^Version:/ {print p" "$2}')
 # The same from the binary index, for the release .debs published unchanged.
 published_debs=$(curl -fsSL "$APT_URL/dists/$BASE_SERIES/$APT_COMPONENT/binary-amd64/Packages" | awk '/^Package:/ {p=$2} /^Version:/ {print p" "$2}')
@@ -160,7 +160,7 @@ git add -A
 git diff --cached --quiet || git commit -e -m "$(release_message "${changed[@]}")"
 git push
 
-# 9. Sign the repository locally and list what the upload would change; upload only on "y".
+# 9. Sign the apt repository locally and list what the upload would change; upload only on "y".
 make publish
 read -rp "Upload to $APT_S3_BUCKET? [y/N] " answer
 [[ $answer == y ]] || { echo "== not uploaded: make publish PUBLISH_FLAGS=--push uploads this release later"; exit 1; }

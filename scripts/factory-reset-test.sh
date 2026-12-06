@@ -141,7 +141,7 @@ PY
   wait "$watcher" 2>/dev/null || true
 }
 # The guest's own output is still queued for the serial port when the kernel writes its last
-# messages ("[  311.935282] reboot: Power down") straight to the port, so a kernel message can
+# messages ("[  311.935282] reboot: Power down") straight to the serial port, so a kernel message can
 # land inside a line of the report: on 2026-10-22 "factory install: done" came out as
 # "factory install: d", the kernel's message and its newline, then "one". perl removes every
 # kernel message that starts in the middle of a line, with its newline, which joins the guest's

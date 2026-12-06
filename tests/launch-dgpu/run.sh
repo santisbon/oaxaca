@@ -1,6 +1,6 @@
 #!/bin/bash
-# tests/launch-dgpu/run.sh <fork checkout>: check the port's discrete-GPU launch path, un-renamed,
-# from a checkout of the Omarchy fork (default ~/Projects/omarchy). Two programs from the fork's
+# tests/launch-dgpu/run.sh <fork checkout>: check the desktop packages' discrete-GPU launch path, un-renamed,
+# from a checkout of santisbon/omarchy (default ~/Projects/omarchy). Two programs from santisbon/omarchy's
 # bin/: omarchy-launch-desktop, which the menu runs and which decides whether an application
 # goes to the discrete GPU (--print shows the decision without starting anything), and
 # omarchy-launch-dgpu, which sets the variables for that GPU and runs the command (here "env",

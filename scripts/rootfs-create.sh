@@ -231,11 +231,11 @@ Signed-By: /etc/apt/keyrings/xtradeb.gpg"
 
   # mise, Omarchy's developer-tool manager, which Omarchy preinstalls and Ubuntu's archive does
   # not carry, from mise's own apt repository (docs/6, choice 69): https://mise.jdx.dev/deb, suite
-  # "stable", the source Debian's extrepo names for mise. The image gets the files the port's
+  # "stable", the source Debian's extrepo names for mise. The image gets the files the desktop packages'
   # oaxaca-mise-ensure writes through oaxaca-pkg-repo-add, byte for byte: the signing key
   # (scripts/keys/mise.gpg, from https://mise.jdx.dev/gpg-key.pub, fingerprint
   # 24853EC9F655CE80B48E6C3A8B81C9D17413A06D, the same key extrepo carries) and the deb822
-  # sources entry. No pin: the repository carries only mise. apt then updates mise with the system.
+  # sources entry. No pin: mise's apt repository carries only mise. apt then updates mise with the system.
   mise_uri=https://mise.jdx.dev/deb
   install -m 0644 "$here/scripts/keys/mise.gpg" "$stage/mise.gpg"
   export MISE_SOURCES="Types: deb

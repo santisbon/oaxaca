@@ -6,7 +6,7 @@
 # which goes through logind, systemd-suspend.service, the nvidia-suspend/resume units and
 # the /usr/lib/systemd/system-sleep/ hooks exactly as a key press or a menu entry would,
 # (4) waits for the kernel's "PM: suspend exit" line, then (5) records device state again
-# and pulls the journal lines for that window. Full logs go to a state dir outside the repo;
+# and pulls the journal lines for that window. Full logs go to a state dir outside santisbon/oaxaca;
 # only the printed summary is meant for docs/suspend-baseline.md.
 #
 # Usage: scripts/suspend-baseline.sh --label <name> [--alarm <sec>] [--delay <sec>] [--no-alarm] [--dry-run]

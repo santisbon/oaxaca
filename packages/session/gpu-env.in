@@ -28,7 +28,7 @@
 # the display, and a second GPU beside it renders only what is started on it ("offload"). Two
 # cases are recognized, and OMARCHY_GPU_OFFLOAD (Omarchy's variable name, kept for plugins and
 # themes, docs/6 choice 86) names the discrete GPU's kind for the
-# session (the port's nvidia.lua) and for @DISTRO_ID@-launch-dgpu, the launcher the menu uses:
+# session (the desktop packages' nvidia.lua) and for @DISTRO_ID@-launch-dgpu, the launcher the menu uses:
 #   nvidia  an NVIDIA GPU beside an Intel or AMD display GPU. Every application's EGL and Vulkan
 #           point at Mesa, the display GPU's driver, so that starting one does not load NVIDIA's
 #           libraries and wake the NVIDIA GPU from its runtime suspend. Measured on a Lenovo
