@@ -1,0 +1,38 @@
+#!/bin/sh
+# casper-bottom script (initramfs-tools, runs inside the initramfs with the live root at
+# /root, after casper's 25adduser has created the live user). The live user logs in with no
+# password, so pam_gnome_keyring never creates the login keyring an installed system gets
+# from its login password, and the first program that stores a secret (Chromium, started at
+# login by the desktop's browser prewarm unit) made GNOME Keyring ask for a new keyring's
+# password over the installer. The live user gets the passwordless default keyring Omarchy
+# gives every user (Omarchy's install/user/default-keyring.sh): its secrets are stored
+# unencrypted, in the live session's RAM only (docs/7, choice 65).
+PREREQ="25adduser"
+DESCRIPTION="Giving the live user a passwordless keyring..."
+prereqs()
+{
+       echo "$PREREQ"
+}
+case $1 in
+prereqs)
+       prereqs
+       exit 0
+       ;;
+esac
+. /scripts/casper-functions
+log_begin_msg "$DESCRIPTION"
+home=/root/home/$USERNAME
+if [ -n "$USERNAME" ] && [ -d "$home" ]; then
+    dir=$home/.local/share/keyrings
+    mkdir -p "$dir"
+    if [ ! -f "$dir/Default_keyring.keyring" ]; then
+        printf '[keyring]\ndisplay-name=Default keyring\nctime=%s\nmtime=0\nlock-on-idle=false\nlock-after=false\n' \
+            "$(date +%s)" > "$dir/Default_keyring.keyring"
+    fi
+    [ -f "$dir/default" ] || echo Default_keyring > "$dir/default"
+    chmod 700 "$dir"
+    chmod 600 "$dir/Default_keyring.keyring"
+    chmod 644 "$dir/default"
+    chroot /root chown -R "$USERNAME:$USERNAME" "/home/$USERNAME/.local"
+fi
+log_end_msg

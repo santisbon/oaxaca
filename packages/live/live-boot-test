@@ -99,6 +99,10 @@ echo "failed user units: [$(as_user systemctl --user --failed --no-legend --plai
 echo "userns restricted: $(cat /proc/sys/kernel/apparmor_restrict_unprivileged_userns 2>&1)"
 chromium_dom=$(as_user timeout 60 chromium --headless --disable-gpu --dump-dom about:blank 2>/dev/null)
 echo "chromium headless: exit $? $( [[ $chromium_dom == *'<body>'* ]] && echo page || echo no-page)"
+# The live user's passwordless keyring (casper-bottom/27_keyring): without it the first program
+# storing a secret opens GNOME Keyring's "Choose password for new keyring" prompt (gcr-prompter).
+echo "live keyring: $(cat "$(getent passwd "$user" | cut -d: -f6)/.local/share/keyrings/default" 2>&1)"
+echo "keyring prompts: $(as_user hyprctl clients -j 2>/dev/null | jq -r '[.[] | select(.class | test("gcr-prompter"; "i"))] | length')"
 # Groups casper's user-setup gave the live user; "video" is what the backlight udev rule grants.
 echo "live groups: [$(id -Gn "$user" 2>/dev/null)]"
 # The programs Calamares's modules run in this image's sequence: unpackfs (rsync, unsquashfs),

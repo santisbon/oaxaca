@@ -21,4 +21,5 @@ Description: live session of the @DISTRO_NAME@ installation image
  installed system no longer starts; the installer keeps it on btrfs installs.
  It also lifts Ubuntu's restriction of unprivileged user namespaces, which
  needs the AppArmor profiles a live medium does not load, so Chromium starts
- in the live session.
+ in the live session, and gives the live user a passwordless keyring, so
+ programs storing a secret do not ask for a keyring password.
