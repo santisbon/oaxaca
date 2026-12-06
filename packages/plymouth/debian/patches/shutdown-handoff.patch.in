@@ -1,0 +1,102 @@
+Description: shutdown units: hand the display from the compositor to plymouthd
+ @DISTRO_NAME@'s desktop shows its shutdown screen in Plymouth from the start of
+ a shutdown, while the compositor is still running. The four shutdown units
+ drop their ordering after getty@tty1.service and display-manager.service so
+ plymouthd starts first; run the desktop's handoff script
+ (/usr/share/@DISTRO_ID@/default/splash/shutdown-handoff, from @DISTRO_ID@-config),
+ which takes DRM master through a KD_GRAPHICS switch to VT 63, before
+ plymouthd; start plymouthd on that VT; give up after 5 seconds; and return
+ only once the splash is drawn (plymouth --ping). The "-" prefixes keep each
+ unit working on a system without the desktop's script. A drop-in cannot
+ remove entries from After= (systemd.unit(5)), so the units themselves change.
+Forwarded: not-needed
+Last-Update: 2026-12-05
+---
+--- a/systemd-units/plymouth-halt.service.in
++++ b/systemd-units/plymouth-halt.service.in
+@@ -1,6 +1,6 @@
+ [Unit]
+ Description=Show Plymouth Halt Screen
+-After=getty@tty1.service display-manager.service plymouth-start.service
++After=plymouth-start.service
+ Before=systemd-halt.service
+ DefaultDependencies=no
+ ConditionKernelCommandLine=!plymouth.enable=0
+@@ -9,7 +9,10 @@
+ ConditionVirtualization=!container
+ 
+ [Service]
+-ExecStart=@@PLYMOUTH_DAEMON_DIR@@/plymouthd --mode=shutdown --attach-to-session
++TimeoutStartSec=5s
++ExecStartPre=-/usr/share/@DISTRO_ID@/default/splash/shutdown-handoff
++ExecStart=@@PLYMOUTH_DAEMON_DIR@@/plymouthd --mode=shutdown --attach-to-session --tty=/dev/tty63
+ ExecStartPost=-@@PLYMOUTH_CLIENT_DIR@@/plymouth show-splash
++ExecStartPost=-@@PLYMOUTH_CLIENT_DIR@@/plymouth --ping
+ Type=forking
+ RemainAfterExit=yes
+--- a/systemd-units/plymouth-kexec.service.in
++++ b/systemd-units/plymouth-kexec.service.in
+@@ -1,6 +1,6 @@
+ [Unit]
+ Description=Show Plymouth Reboot with kexec Screen
+-After=getty@tty1.service display-manager.service plymouth-start.service
++After=plymouth-start.service
+ Before=systemd-kexec.service
+ DefaultDependencies=no
+ ConditionKernelCommandLine=!plymouth.enable=0
+@@ -9,7 +9,10 @@
+ ConditionVirtualization=!container
+ 
+ [Service]
+-ExecStart=@@PLYMOUTH_DAEMON_DIR@@/plymouthd --mode=shutdown --attach-to-session
++TimeoutStartSec=5s
++ExecStartPre=-/usr/share/@DISTRO_ID@/default/splash/shutdown-handoff
++ExecStart=@@PLYMOUTH_DAEMON_DIR@@/plymouthd --mode=shutdown --attach-to-session --tty=/dev/tty63
+ ExecStartPost=-@@PLYMOUTH_CLIENT_DIR@@/plymouth show-splash
++ExecStartPost=-@@PLYMOUTH_CLIENT_DIR@@/plymouth --ping
+ Type=forking
+ RemainAfterExit=yes
+--- a/systemd-units/plymouth-poweroff.service.in
++++ b/systemd-units/plymouth-poweroff.service.in
+@@ -1,6 +1,6 @@
+ [Unit]
+ Description=Show Plymouth Power Off Screen
+-After=getty@tty1.service display-manager.service plymouth-start.service
++After=plymouth-start.service
+ Before=systemd-poweroff.service
+ DefaultDependencies=no
+ ConditionKernelCommandLine=!plymouth.enable=0
+@@ -9,7 +9,10 @@
+ ConditionVirtualization=!container
+ 
+ [Service]
+-ExecStart=@@PLYMOUTH_DAEMON_DIR@@/plymouthd --mode=shutdown --attach-to-session
++TimeoutStartSec=5s
++ExecStartPre=-/usr/share/@DISTRO_ID@/default/splash/shutdown-handoff
++ExecStart=@@PLYMOUTH_DAEMON_DIR@@/plymouthd --mode=shutdown --attach-to-session --tty=/dev/tty63
+ ExecStartPost=-@@PLYMOUTH_CLIENT_DIR@@/plymouth show-splash
++ExecStartPost=-@@PLYMOUTH_CLIENT_DIR@@/plymouth --ping
+ Type=forking
+ RemainAfterExit=yes
+--- a/systemd-units/plymouth-reboot.service.in
++++ b/systemd-units/plymouth-reboot.service.in
+@@ -1,6 +1,6 @@
+ [Unit]
+ Description=Show Plymouth Reboot Screen
+-After=getty@tty1.service display-manager.service plymouth-start.service
++After=plymouth-start.service
+ Before=systemd-reboot.service
+ DefaultDependencies=no
+ ConditionKernelCommandLine=!plymouth.enable=0
+@@ -9,7 +9,10 @@
+ ConditionVirtualization=!container
+ 
+ [Service]
+-ExecStart=@@PLYMOUTH_DAEMON_DIR@@/plymouthd --mode=reboot --attach-to-session
++TimeoutStartSec=5s
++ExecStartPre=-/usr/share/@DISTRO_ID@/default/splash/shutdown-handoff
++ExecStart=@@PLYMOUTH_DAEMON_DIR@@/plymouthd --mode=reboot --attach-to-session --tty=/dev/tty63
+ ExecStartPost=-@@PLYMOUTH_CLIENT_DIR@@/plymouth show-splash
++ExecStartPost=-@@PLYMOUTH_CLIENT_DIR@@/plymouth --ping
+ Type=forking
+ RemainAfterExit=yes

@@ -1,3 +1,15 @@
+plymouth (24.004.60+git20250831.4a3c171d-0ubuntu10oaxaca2) stonking; urgency=medium
+
+  * shutdown-handoff.patch: the halt, kexec, poweroff and reboot units start
+    plymouthd at the beginning of a shutdown, no longer after
+    getty@tty1.service and display-manager.service, so Oaxaca's
+    shutdown screen takes the display over from the running compositor.
+    They first run the desktop's handoff script, if installed, start
+    plymouthd on VT 63, stop waiting after 5 seconds and return once the
+    splash is drawn.
+
+ -- santisbon <santisbon@users.noreply.github.com>  Sat, 05 Dec 2026 18:15:04 -0600
+
 plymouth (24.004.60+git20250831.4a3c171d-0ubuntu10oaxaca1) stonking; urgency=medium
 
   * Ubuntu's 24.004.60+git20250831.4a3c171d-0ubuntu10 rebuilt for Oaxaca
