@@ -1,3 +1,10 @@
+@DISTRO_ID@-live (0.1.12) @BASE_SERIES@; urgency=medium
+
+  * The live session's boot test times the menu's launch of Files (Folio),
+    which replaces Nautilus in the desktop.
+
+ -- @MAINTAINER@  Sun, 06 Dec 2026 03:53:01 -0600
+
 @DISTRO_ID@-live (0.1.11) @BASE_SERIES@; urgency=medium
 
   * The package description and README say where the package lives: the

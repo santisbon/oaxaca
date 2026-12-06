@@ -158,18 +158,18 @@ for _ in $(seq 1 300); do as_user hyprctl clients -j 2>/dev/null | jq -e '.[] | 
 echo "terminal launch ms: $(( ($(date +%s%N) - t0) / 1000000 ))"
 echo "terminal window: $(as_user hyprctl clients -j 2>/dev/null | jq -r '[.[] | select(.class | test("foot"; "i"))] | length')"
 echo "terminal id: $(as_user xdg-terminal-exec --print-id 2>&1 | head -1)"
-# What the shell's application menu runs; Nautilus is in the image and has its own window class.
+# What the shell's application menu runs; Files (Folio) is in the image and has its own window class.
 t0=$(date +%s%N)
 # The menu's own command (AppLibrary.launch in the desktop packages' shell calls oaxaca-launch-desktop).
-echo "launch decision: $(as_user oaxaca-launch-desktop --print org.gnome.Nautilus 2>&1 | sed -n 's/^runs on //p')"
-as_user hyprctl dispatch 'hl.dsp.exec_cmd("oaxaca-launch-desktop org.gnome.Nautilus")' >/dev/null 2>&1
-for _ in $(seq 1 300); do as_user hyprctl clients -j 2>/dev/null | jq -e '.[] | select(.class | test("nautilus"; "i"))' >/dev/null && break; sleep 0.2; done
+echo "launch decision: $(as_user oaxaca-launch-desktop --print folio 2>&1 | sed -n 's/^runs on //p')"
+as_user hyprctl dispatch 'hl.dsp.exec_cmd("oaxaca-launch-desktop folio")' >/dev/null 2>&1
+for _ in $(seq 1 300); do as_user hyprctl clients -j 2>/dev/null | jq -e '.[] | select(.class | test("^folio$"; "i"))' >/dev/null && break; sleep 0.2; done
 echo "menu launch ms: $(( ($(date +%s%N) - t0) / 1000000 ))"
 # The same program straight from the compositor, without uwsm-app and gtk-launch, for comparison.
 as_user hyprctl dispatch 'hl.dsp.exec_cmd("foot --app-id=oaxaca.timing")' >/dev/null 2>&1; t1=$(date +%s%N)
 for _ in $(seq 1 300); do as_user hyprctl clients -j 2>/dev/null | jq -e '.[] | select(.class == "oaxaca.timing")' >/dev/null && break; sleep 0.2; done
 echo "plain foot launch ms: $(( ($(date +%s%N) - t1) / 1000000 ))"
-echo "menu launch window: $(as_user hyprctl clients -j 2>/dev/null | jq -r '[.[] | select(.class | test("nautilus"; "i"))] | length')"
+echo "menu launch window: $(as_user hyprctl clients -j 2>/dev/null | jq -r '[.[] | select(.class | test("^folio$"; "i"))] | length')"
 # GNU awk's three-argument match(), which the keybindings menu's parser needs.
 echo "awk match: $(awk 'BEGIN { print (match("a1b", /([0-9])/, m) ? m[1] : "no") }' 2>&1 | head -1)"
 echo "installer floating: $(as_user hyprctl clients -j 2>/dev/null | jq -r '.[] | select(.class | test("calamares"; "i")) | "\(.floating) \(.size[0])x\(.size[1])"' | head -1)"
