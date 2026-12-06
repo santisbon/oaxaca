@@ -9,3 +9,8 @@
 @DISTRO_ID@-config: script-not-executable [usr/share/@DISTRO_ID@/config/@DISTRO_ID@/hooks/*.sample]
 # The reference copy of Omarchy's tree; the executable one is /usr/lib/systemd/system-sleep/unmount-fuse.
 @DISTRO_ID@-config: script-not-executable [usr/share/@DISTRO_ID@/default/systemd/system-sleep/unmount-fuse]
+
+# Game Vibes' local server runs on Node.js, which the desktop does not preinstall: the Game Vibes
+# launcher (/usr/bin/@DISTRO_ID@-games-vibes-launch) installs Ubuntu's nodejs the first time it
+# opens, and the package names nodejs in Suggests.
+@DISTRO_ID@-config: missing-dep-for-interpreter node (does not satisfy nodejs:any) [usr/share/@DISTRO_ID@/default/games/vibes-server.mjs]

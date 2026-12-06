@@ -77,7 +77,7 @@ Depends: ${misc:Depends},
  qml6-module-qtqml-models,
  @DISTRO_ID@-config (= ${binary:Version}),
  @DISTRO_ID@-fonts,
- libxkbcommon-tools
+ libxkbcommon-tools, python3
 Description: @DISTRO_NAME@ desktop shell (Quickshell)
  The bar, launcher and menu, panels for audio, Bluetooth, network, power
  and brightness, notifications, the lock screen, the screensaver and the
@@ -103,7 +103,9 @@ Depends: ${misc:Depends},
  @DISTRO_ID@-session (>= 0.1.8),
  @DISTRO_ID@-tools (= ${binary:Version}),
  @DISTRO_ID@-themes (= ${binary:Version}),
- hicolor-icon-theme, fontconfig, bluez-tools
+ hicolor-icon-theme, fontconfig, bluez-tools, python3
+# Game Vibes installs nodejs itself the first time it opens (bin/@DISTRO_ID@-games-vibes-launch).
+Suggests: nodejs
 # The package ships the distro's SDDM theme, so it satisfies sddm's "Recommends:
 # sddm-theme-debian-breeze | sddm-theme"; without this apt picked budgie-sddm-theme, which brings
 # Qt's on-screen keyboard to the login screen (session 0.1.8 also turns that keyboard off).

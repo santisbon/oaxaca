@@ -10,3 +10,8 @@ oaxaca-config: script-not-executable [etc/skel/.config/oaxaca/hooks/*.sample]
 oaxaca-config: script-not-executable [usr/share/oaxaca/config/oaxaca/hooks/*.sample]
 # The reference copy of Omarchy's tree; the executable one is /usr/lib/systemd/system-sleep/unmount-fuse.
 oaxaca-config: script-not-executable [usr/share/oaxaca/default/systemd/system-sleep/unmount-fuse]
+
+# Game Vibes' local server runs on Node.js, which the desktop does not preinstall: the Game Vibes
+# launcher (/usr/bin/oaxaca-games-vibes-launch) installs Ubuntu's nodejs the first time it
+# opens, and the package names nodejs in Suggests.
+oaxaca-config: missing-dep-for-interpreter node (does not satisfy nodejs:any) [usr/share/oaxaca/default/games/vibes-server.mjs]

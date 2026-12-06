@@ -78,7 +78,7 @@ Depends: ${misc:Depends},
  qml6-module-qtqml-models,
  oaxaca-config (= ${binary:Version}),
  oaxaca-fonts,
- libxkbcommon-tools
+ libxkbcommon-tools, python3
 Description: Oaxaca desktop shell (Quickshell)
  The bar, launcher and menu, panels for audio, Bluetooth, network, power
  and brightness, notifications, the lock screen, the screensaver and the
@@ -104,7 +104,9 @@ Depends: ${misc:Depends},
  oaxaca-session (>= 0.1.8),
  oaxaca-tools (= ${binary:Version}),
  oaxaca-themes (= ${binary:Version}),
- hicolor-icon-theme, fontconfig, bluez-tools
+ hicolor-icon-theme, fontconfig, bluez-tools, python3
+# Game Vibes installs nodejs itself the first time it opens (bin/oaxaca-games-vibes-launch).
+Suggests: nodejs
 # The package ships the distro's SDDM theme, so it satisfies sddm's "Recommends:
 # sddm-theme-debian-breeze | sddm-theme"; without this apt picked budgie-sddm-theme, which brings
 # Qt's on-screen keyboard to the login screen (session 0.1.8 also turns that keyboard off).
