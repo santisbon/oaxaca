@@ -11,3 +11,4 @@ override_dh_auto_install:
 	install -D -m 0755 live-boot-test $(dest)/usr/libexec/$(ID)/live-boot-test
 	install -D -m 0644 live-boot-test.service $(dest)/usr/lib/systemd/system/$(ID)-live-boot-test.service
 	install -D -m 0644 live-boot-test.timer $(dest)/usr/lib/systemd/system/$(ID)-live-boot-test.timer
+	install -D -m 0644 20-apparmor.conf $(dest)/etc/sysctl.d/20-apparmor.conf

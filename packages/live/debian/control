@@ -20,3 +20,6 @@ Description: live session of the Oaxaca installation image
  live session's state on the serial console for the ISO boot test. Timeshift
  is in the live session to restore a btrfs install's snapshot when the
  installed system no longer starts; the installer keeps it on btrfs installs.
+ It also lifts Ubuntu's restriction of unprivileged user namespaces, which
+ needs the AppArmor profiles a live medium does not load, so Chromium starts
+ in the live session.

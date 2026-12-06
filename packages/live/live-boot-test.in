@@ -92,6 +92,12 @@ echo "installer config: $(ls /etc/calamares/modules/*.conf 2>/dev/null | wc -l) 
 echo "installer default file system: $(sed -n 's/^defaultFileSystemType: *"\(.*\)"/\1/p' /etc/calamares/modules/partition.conf) first offered: $(sed -n 's/^availableFileSystemTypes: *\["\([^"]*\)".*/\1/p' /etc/calamares/modules/partition.conf)"
 echo "installer log: $(journalctl -b --no-pager -o cat 2>/dev/null | grep -ciE 'calamares.*(error|fail)')"
 echo "failed units: [$(systemctl --failed --no-legend --plain | awk '{print $1}' | paste -sd' ')]"
+echo "failed user units: [$(as_user systemctl --user --failed --no-legend --plain 2>/dev/null | awk '{print $1}' | paste -sd' ')]"
+# No AppArmor profile is loaded on a live medium, so Chromium's sandbox needs the user namespace
+# restriction lifted (20-apparmor.conf, docs/7 choice 65); without it Chromium aborts at start.
+echo "userns restricted: $(cat /proc/sys/kernel/apparmor_restrict_unprivileged_userns 2>&1)"
+chromium_dom=$(as_user timeout 60 chromium --headless --disable-gpu --dump-dom about:blank 2>/dev/null)
+echo "chromium headless: exit $? $( [[ $chromium_dom == *'<body>'* ]] && echo page || echo no-page)"
 # Groups casper's user-setup gave the live user; "video" is what the backlight udev rule grants.
 echo "live groups: [$(id -Gn "$user" 2>/dev/null)]"
 # The programs Calamares's modules run in this image's sequence: unpackfs (rsync, unsquashfs),
