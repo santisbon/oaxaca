@@ -362,7 +362,10 @@ to=\$(dpkg-query -W -f='\${Version}' $id-desktop)
 echo "capture after update: slurp=\$(pgrep -cx slurp) recorder=\$(pgrep -cx gpu-screen-reco)"
 echo "upgrade: \$from -> \$to"
 echo "upgrade changed: \$([ "\$from" != "\$to" ] && echo yes || echo no)"
-errors=\$(sed 's/\x1b\[[0-9;]*m//g' /tmp/update.log | grep -E 'unbound variable|config not found|command not found|Something went wrong|No such file or directory|did not become ready')
+# Not counted: Ubuntu's libreoffice-common removal script, which prints rmdir errors for its
+# /var/lib/libreoffice folders when the update's autoremove purges LibreOffice's libraries (pulled
+# in by gnome-sushi's gir1.2-lokdocview-0.1 until Files replaced Nautilus and gnome-sushi).
+errors=\$(sed 's/\x1b\[[0-9;]*m//g' /tmp/update.log | grep -E 'unbound variable|config not found|command not found|Something went wrong|No such file or directory|did not become ready' | grep -v "^rmdir: failed to remove '/var/lib/libreoffice")
 echo "update log errors: \$(printf '%s' "\$errors" | grep -c .)"
 printf '%s\n' "\$errors" | grep . | head -n 10 | sed 's/^/update log: /'
 sed 's/\x1b\[[0-9;]*m//g' /tmp/update.log | tail -n 8 | sed 's/^/update log tail: /'
