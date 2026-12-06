@@ -20,9 +20,9 @@ Description: driver for the FaceTime HD (Broadcom 1570) webcam of Intel Macs, DK
  kernel by DKMS. The camera's firmware cannot be redistributed;
  facetimehd-firmware-fetcher downloads it from Apple on the Mac itself.
  .
- Under Secure Boot the kernel loads a module built by DKMS only when it is
- signed with a Machine Owner Key, so the driver loads only while the firmware
- is not enforcing Secure Boot.
+ Under Secure Boot the kernel loads a module built by DKMS only once the
+ Machine Owner Key that signs it is enrolled; the desktop walks the user
+ through that enrollment at the first login.
 
 Package: facetimehd-firmware-fetcher
 Architecture: all

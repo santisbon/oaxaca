@@ -1,7 +1,7 @@
 <!-- Generated from packages/facetimehd/README.md.in by scripts/render.py. Edit the .in file, not this one. -->
 # facetimehd
 
-The FaceTime HD webcam driver for Intel Macs, packaged for Oaxaca's repository as Omarchy v4.6.0 ships it: `facetimehd-dkms` (patjak/facetimehd at the commit Omarchy's recipe pins, with Omarchy's patch) and `facetimehd-firmware-fetcher` (Omarchy's fetcher of the firmware from Apple). The desktop's hardware setup installs both only while Secure Boot is off, since a DKMS module loads under Secure Boot only with a Machine Owner Key, which this distro never asks for.
+The FaceTime HD webcam driver for Intel Macs, packaged for Oaxaca's repository as Omarchy v4.6.0 ships it: `facetimehd-dkms` (patjak/facetimehd at the commit Omarchy's recipe pins, with Omarchy's patch) and `facetimehd-firmware-fetcher` (Omarchy's fetcher of the firmware from Apple). The desktop's hardware setup installs both on a Mac with the camera; under Secure Boot the DKMS module loads only once the Machine Owner Key that signs it is enrolled, and the desktop walks the user through that at the first login.
 
 | Path | What |
 |---|---|
