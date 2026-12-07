@@ -1,3 +1,10 @@
+owe (0.2.13-0@DISTRO_ID@2) @BASE_SERIES@; urgency=medium
+
+  * The package's README and copyright file name each project and repository
+    in place of "the port" and "upstream". The program is unchanged.
+
+ -- @MAINTAINER@  Sun, 06 Dec 2026 19:10:30 -0600
+
 owe (0.2.13-0@DISTRO_ID@1) @BASE_SERIES@; urgency=medium
 
   * Initial @DISTRO_NAME@ package of OWE 0.2.13. Omarchy v4.5.0's video

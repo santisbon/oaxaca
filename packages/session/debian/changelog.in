@@ -1,3 +1,11 @@
+@DISTRO_ID@-session (0.1.9) @BASE_SERIES@; urgency=medium
+
+  * Comments in the backlight udev rule and gpu-env name the desktop packages
+    and brightnessctl in place of "the port" and "upstream". The rule and
+    the environment are unchanged.
+
+ -- @MAINTAINER@  Sun, 06 Dec 2026 19:10:30 -0600
+
 @DISTRO_ID@-session (0.1.8) @BASE_SERIES@; urgency=medium
 
   * The login screen shows no on-screen keyboard: InputMethod is empty in

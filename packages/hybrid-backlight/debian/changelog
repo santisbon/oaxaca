@@ -1,3 +1,10 @@
+oaxaca-hybrid-backlight (0.1.1) stonking; urgency=medium
+
+  * The package's README names each project and repository in place of
+    "the port" and "upstream". The installed files are unchanged.
+
+ -- santisbon <santisbon@users.noreply.github.com>  Sun, 06 Dec 2026 19:10:30 -0600
+
 oaxaca-hybrid-backlight (0.1.0) stonking; urgency=medium
 
   * Initial release: hide the phantom nvidia_0 backlight device on every

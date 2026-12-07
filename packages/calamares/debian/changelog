@@ -1,3 +1,10 @@
+calamares (3.3.14-0ubuntu30oaxaca4) stonking; urgency=medium
+
+  * The package's README names each project and repository in place of
+    "the port" and "upstream". The installed files are unchanged.
+
+ -- santisbon <santisbon@users.noreply.github.com>  Sun, 06 Dec 2026 19:10:30 -0600
+
 calamares (3.3.14-0ubuntu30oaxaca3) stonking; urgency=medium
 
   * keep-python-results-alive.patch: Calamares reads a Python step's status

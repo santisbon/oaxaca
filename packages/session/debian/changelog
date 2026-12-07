@@ -1,3 +1,11 @@
+oaxaca-session (0.1.9) stonking; urgency=medium
+
+  * Comments in the backlight udev rule and gpu-env name the desktop packages
+    and brightnessctl in place of "the port" and "upstream". The rule and
+    the environment are unchanged.
+
+ -- santisbon <santisbon@users.noreply.github.com>  Sun, 06 Dec 2026 19:10:30 -0600
+
 oaxaca-session (0.1.8) stonking; urgency=medium
 
   * The login screen shows no on-screen keyboard: InputMethod is empty in

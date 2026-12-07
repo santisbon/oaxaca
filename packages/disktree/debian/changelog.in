@@ -1,3 +1,10 @@
+disktree (0.11.0-0@DISTRO_ID@2) @BASE_SERIES@; urgency=medium
+
+  * The package's README names each project and repository in place of
+    "the port" and "upstream". The installed files are unchanged.
+
+ -- @MAINTAINER@  Sun, 06 Dec 2026 19:10:30 -0600
+
 disktree (0.11.0-0@DISTRO_ID@1) @BASE_SERIES@; urgency=medium
 
   * Initial @DISTRO_NAME@ package of Disktree 0.11.0, the disk usage tool

@@ -1,3 +1,10 @@
+oaxaca-archive-keyring (0.1.3) stonking; urgency=medium
+
+  * The package description says "the apt repository" in place of "the
+    repository". The keyring is unchanged.
+
+ -- santisbon <santisbon@users.noreply.github.com>  Sun, 06 Dec 2026 19:10:30 -0600
+
 oaxaca-archive-keyring (0.1.2) stonking; urgency=medium
 
   * The apt repository is served at its own host name: oaxaca-apt-source's

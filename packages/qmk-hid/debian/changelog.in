@@ -1,3 +1,10 @@
+qmk-hid (0.1.13-0@DISTRO_ID@2) @BASE_SERIES@; urgency=medium
+
+  * Comments in the packaging name each project in place of "upstream".
+    The installed files are unchanged.
+
+ -- @MAINTAINER@  Sun, 06 Dec 2026 19:10:30 -0600
+
 qmk-hid (0.1.13-0@DISTRO_ID@1) @BASE_SERIES@; urgency=medium
 
   * Initial @DISTRO_NAME@ package (docs/6, choice 67): Omarchy installs

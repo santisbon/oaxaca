@@ -1,3 +1,11 @@
+oaxaca-installer (0.1.18) stonking; urgency=medium
+
+  * Comments in the keyboard and users settings and in sddm-last-user name the
+    branch and systemd component they mean, in place of "the port" and
+    "upstream". The installer behaves the same.
+
+ -- santisbon <santisbon@users.noreply.github.com>  Sun, 06 Dec 2026 19:10:30 -0600
+
 oaxaca-installer (0.1.17) stonking; urgency=medium
 
   * The package description, the comments of sddm-last-user and of the

@@ -1,3 +1,10 @@
+hyprland-preview-share-picker (0.2.1-0oaxaca2) @BASE_SERIES@; urgency=medium
+
+  * The build patch's header and the README name hyprland-preview-share-picker
+    in place of "upstream". The installed files are unchanged.
+
+ -- @MAINTAINER@  Sun, 06 Dec 2026 19:10:30 -0600
+
 hyprland-preview-share-picker (0.2.1-0oaxaca1) @BASE_SERIES@; urgency=medium
 
   * Initial @DISTRO_NAME@ package of hyprland-preview-share-picker 0.2.1
