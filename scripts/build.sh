@@ -71,7 +71,15 @@
 #                                      debian/changelog (make upstream-check)
 #   CARGO_VENDOR=1                     run "cargo vendor" in the tree on this host (network)
 #                                      and ship the result as the component "vendor", so the
-#                                      chroot can build a Rust program offline
+#                                      chroot can build a Rust program offline. When the apt
+#                                      repository already publishes a vendor tarball for this
+#                                      upstream version, the build downloads that tarball,
+#                                      checks it against the SHA-256 in the published source
+#                                      index, and unpacks it instead: the archive cannot hold
+#                                      two files of one name, and cargo vendor's output changes
+#                                      between cargo releases for the same Cargo.lock (cargo
+#                                      1.97.1 leaves out the crates' .gitignore and
+#                                      .gitattributes files that the earlier tarballs hold)
 # The script unpacks the source to build/<source>-<upstream version>/, copies the package's
 # debian/ in, and runs dpkg-source on that tree, so the orig tarballs sit in the directory
 # dpkg-source searches (the current one). The other packages are native and need none of this.
@@ -272,13 +280,32 @@ for pkg in "${pkgs[@]}"; do
       tar -xzf "$ctar" "${strip[@]}" -C "$tree/$comp"
     done
     if [[ ${CARGO_VENDOR:-} == 1 ]]; then
-      echo "-- cargo vendor (network) in $tree"
-      (cd "$tree" && cargo vendor --locked vendor >/dev/null)
-      # Written to a new file, then renamed: build/'s tarballs are hard links into aptly's pool
-      # (make publish), so writing into the existing file would change the published copy too.
       vtar="$out/${src}_${uver}.orig-vendor.tar.gz"
-      tar "${TAR_OPTS[@]}" -cf - -C "$tree" vendor | gzip -n > "$vtar.part"
-      mv "$vtar.part" "$vtar"
+      # The published vendor tarball of this name, as "<pool directory> <SHA-256>", from the apt
+      # repository's source index (see the header). Empty for an upstream version not published yet.
+      if [[ -z ${sources_index+set} ]]; then
+        sources_index=$(curl -fsSL --max-time 30 "$APT_URL/dists/$BASE_SERIES/$APT_COMPONENT/source/Sources.gz" | gunzip) ||
+          { echo "!! cannot read the published source index at $APT_URL, needed to reuse published vendor tarballs" >&2; exit 1; }
+      fi
+      pub=$(awk -v f="$(basename "$vtar")" '/^Directory:/ {d=$2} /^Checksums-Sha256:/ {c=1; next} /^[^ ]/ {c=0}
+              c && $3 == f {print d, $1; exit}' <<<"$sources_index")
+      if [[ -n $pub ]]; then
+        echo "-- the published $(basename "$vtar") (this upstream version's crates are already in the apt repository)"
+        # A build/ copy with other bytes is a local cargo vendor run's: unlinked, never written
+        # into, since build/'s tarballs are hard links into aptly's pool (make publish).
+        if [[ -f $vtar ]] && ! echo "${pub#* }  $vtar" | sha256sum --check --quiet 2>/dev/null; then
+          rm -f "$vtar"
+        fi
+        fetch "$APT_URL/${pub%% *}/$(basename "$vtar")" "$vtar" "${pub#* }"
+        tar -xzf "$vtar" -C "$tree"
+      else
+        echo "-- cargo vendor (network) in $tree"
+        (cd "$tree" && cargo vendor --locked vendor >/dev/null)
+        # Written to a new file, then renamed: build/'s tarballs are hard links into aptly's pool
+        # (make publish), so writing into the existing file would change the published copy too.
+        tar "${TAR_OPTS[@]}" -cf - -C "$tree" vendor | gzip -n > "$vtar.part"
+        mv "$vtar.part" "$vtar"
+      fi
     fi
     rm -rf "$tree/debian"
     cp -a "$pkg/debian" "$tree/debian"
