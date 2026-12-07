@@ -76,10 +76,10 @@
 #                                      upstream version, the build downloads that tarball,
 #                                      checks it against the SHA-256 in the published source
 #                                      index, and unpacks it instead: the archive cannot hold
-#                                      two files of one name, and cargo vendor's output changes
-#                                      between cargo releases for the same Cargo.lock (cargo
-#                                      1.97.1 leaves out the crates' .gitignore and
-#                                      .gitattributes files that the earlier tarballs hold)
+#                                      two files of one name, and cargo vendor run again for the
+#                                      same Cargo.lock can pack other bytes (the tarballs of
+#                                      October 2026 hold the crates' .gitignore and
+#                                      .gitattributes files; cargo 1.97.1 leaves them out)
 # The script unpacks the source to build/<source>-<upstream version>/, copies the package's
 # debian/ in, and runs dpkg-source on that tree, so the orig tarballs sit in the directory
 # dpkg-source searches (the current one). The other packages are native and need none of this.
