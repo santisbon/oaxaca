@@ -1,0 +1,24 @@
+Description: tests: wait for the download's line from the stand-in engine
+ aFirstRunOffersWhatFitsAndLastsUntilTheFirstPrompt's stand-in engine is a shell
+ script that appends its arguments to a file. Models' constructor also runs the
+ engine, detached, with "refresh --quiet" (src/models.cpp), so two processes
+ write lines to the file, in either order. The test read the file as soon as it
+ existed; when the refresh's line came first, "use klein --detach" was not
+ there yet and the test failed ('said.contains("use klein --detach")' returned
+ FALSE) in a build of 2026-12-07. The test now waits until the download's line
+ is in the file.
+Author: santisbon <santisbon@users.noreply.github.com>
+Forwarded: no
+Last-Update: 2026-12-06
+---
+--- a/tests/fantasi_tests.cpp
++++ b/tests/fantasi_tests.cpp
+@@ -738,6 +738,8 @@
+         models.download("h3");
+         models.download("klein");
+         QTRY_VERIFY(QFile::exists(dir.path() + "/asked"));
++        // The startup refresh, run detached, writes its own line: wait for the download's.
++        QTRY_VERIFY([&] { QFile f(dir.path() + "/asked"); return f.open(QIODevice::ReadOnly) && f.readAll().contains("use klein --detach\n"); }());
+         QFile asked(dir.path() + "/asked");
+         QVERIFY(asked.open(QIODevice::ReadOnly));
+         const QByteArray said = asked.readAll();
