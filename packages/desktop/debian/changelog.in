@@ -1,5 +1,34 @@
 @DISTRO_ID@-desktop (@OMARCHY_PORT_VERSION@-0@DISTRO_ID@1) @BASE_SERIES@; urgency=medium
 
+  * Omarchy v4.6.0, merged into branch oaxaca of santisbon/omarchy. What was
+    left out, and why, is in that branch's PORT-REMOVALS.md.
+  * Files is Folio, Omarchy's file manager, in place of Nautilus, and is also
+    the file chooser.
+  * Qt applications follow the theme's colors.
+  * Monitors are arranged in the bar's Display panel; a layout saved by
+    nwg-displays moves into the panel's settings.
+  * Drives mount by themselves through udisks2, in place of udiskie.
+  * The agents panel can run local models on machines they fit; Fantasi and
+    Flowtunes are in Install > AI.
+  * Game Vibes, Omarchy's arcade, is on the dock; Epic Games, gaming tools and
+    Moonlight are in Install > Gaming.
+  * The default browser starts hidden at login, so it opens at once.
+  * The first update shows as the bar's update icon.
+  * The shutdown and reboot screen shows Oaxaca's mark.
+  * Omarchy's desktop tuning is on: memory protection for the session, a
+    closed laptop on external power stays awake, and kernel and power
+    settings for responsiveness.
+  * Elgato Cam Link 4K, Razer laptops and the FaceTime HD camera of Intel
+    Macs are set up when present; with Secure Boot on, the first login guides
+    the driver key's enrollment.
+  * The factory reset's owner setup draws its form with real fonts.
+  * Agent command-line tools install through mise, from Install > AI > CLI.
+  * The iA Writer fonts are no longer installed.
+
+ -- @MAINTAINER@  Sun, 06 Dec 2026 19:10:30 -0600
+
+@DISTRO_ID@-desktop (4.5.0+git20261112.364.7c145081-0@DISTRO_ID@1) @BASE_SERIES@; urgency=medium
+
   * Users created before the distro's artwork get the current logos in fastfetch,
     About and the screensaver, in place of the old placeholders. A logo the user
     set is kept.
