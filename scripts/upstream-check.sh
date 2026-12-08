@@ -30,10 +30,24 @@
 # is a stable update in -updates or -security. A version only in -proposed is reported and does
 # not fail: apt does not install from -proposed.
 #
+# The same Launchpad check covers a Debian source package this repository rebuilds in place of
+# the base series' older one (today packages/crun): its upstream file sets UBUNTU_BASE=<version>,
+# the version of <source> the base series had when the rebuild was added, and the check fails
+# when the release, -updates or -security pocket has a version above it. Why: an Ubuntu upload
+# either outranks the rebuild, so apt replaces it, or changes the package the rebuild was made to
+# replace; either way the reason the rebuild exists (its README) needs checking again.
+#
+# The third check is for those Debian rebuilds: every package directory whose upstream file sets
+# DSC= to a file in Debian's pool (https://deb.debian.org/debian/pool/<area>/<x>/<source>/
+# <source>_<version>.dsc). It asks the Debian archive's madison API
+# (https://api.ftp-master.debian.org/madison, suite unstable, source only) for <source>'s version
+# and fails when unstable has a version above <version>. Why: nothing else notices a new Debian
+# upload, and the rebuild should follow Debian's fixes.
+#
 # Usage: scripts/upstream-check.sh        (make upstream-check; the weekly CI workflow
 #                                          .github/workflows/upstream-check.yml)
-# Exit:  0 every package is current, 1 a newer release or Ubuntu upload exists, 2 GitHub or
-#        Launchpad could not be asked
+# Exit:  0 every package is current, 1 a newer release, Ubuntu upload or Debian upload exists,
+#        2 GitHub, Launchpad or the Debian archive could not be asked
 set -euo pipefail
 here=$(cd "$(dirname "$0")/.." && pwd)
 cd "$here"
@@ -83,10 +97,16 @@ done
 # The rebuilt Ubuntu source packages (see the header).
 for upstream in packages/*/upstream; do
   dsc=$(sed -n 's/^DSC=//p' "$upstream")
-  [[ $dsc == https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/* ]] || continue
   dir=$(dirname "$upstream")
-  rest=${dsc#https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/}
-  source=${rest%%/*}; base=${rest#*/}; base=${base%%/*}
+  ubuntu_base=$(sed -n 's/^UBUNTU_BASE=//p' "$upstream")
+  if [[ $dsc == https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/* ]]; then
+    rest=${dsc#https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/}
+    source=${rest%%/*}; base=${rest#*/}; base=${base%%/*}
+  elif [[ $dsc == https://deb.debian.org/debian/pool/* && -n $ubuntu_base ]]; then
+    source=$(basename "$dsc"); source=${source%%_*}; base=$ubuntu_base
+  else
+    continue
+  fi
   query="https://api.launchpad.net/devel/ubuntu/+archive/primary?ws.op=getPublishedSources&exact_match=true&status=Published"
   query+="&source_name=$source&distro_series=https://api.launchpad.net/devel/ubuntu/$BASE_SERIES"
   # One "<version> <pocket>" line per publication.
@@ -101,13 +121,46 @@ for upstream in packages/*/upstream; do
     dpkg --compare-versions "$version" gt "$base" || continue
     if [[ $pocket == Proposed ]]; then proposed+=" $version"; else newer+=" $version ($pocket)"; fi
   done <<< "$published"
-  if [[ -n $newer ]]; then
+  if [[ -n $newer && -n $ubuntu_base ]]; then
+    echo "!! $(basename "$dir"): Ubuntu published $source${newer} in $BASE_SERIES, above $base, the version this repository's Debian rebuild replaces."
+    echo "   Check whether the rebuild is still needed ($dir/README.md says why it exists) and whether apt now prefers Ubuntu's version;"
+    echo "   then set UBUNTU_BASE= in $upstream to the newest version, or drop the rebuild"
+    ((status == 2)) || status=1
+  elif [[ -n $newer ]]; then
     echo "!! $(basename "$dir"): Ubuntu published $source${newer} in $BASE_SERIES; this repository rebuilds $base with its own patch."
     echo "   apt now prefers Ubuntu's version. Check whether that upload carries the patch in $dir/debian/patches;"
     echo "   if not, rebase: point DSC= and SHA256= in $upstream at the new .dsc, add a changelog entry, make build PKG=$dir"
     ((status == 2)) || status=1
   else
     echo "-- $(basename "$dir"): $base is Ubuntu's newest $source in $BASE_SERIES${proposed:+ (in -proposed:$proposed)}"
+  fi
+done
+
+# The rebuilt Debian source packages (see the header).
+for upstream in packages/*/upstream; do
+  dsc=$(sed -n 's/^DSC=//p' "$upstream")
+  [[ $dsc == https://deb.debian.org/debian/pool/* ]] || continue
+  dir=$(dirname "$upstream")
+  name=$(basename "$dsc" .dsc); source=${name%%_*}; base=${name#*_}
+  if ! latest=$(curl -fsSL "https://api.ftp-master.debian.org/madison?package=$source&s=unstable&a=source&f=json" |
+      python3 -c 'import json, sys; print(" ".join(v for e in json.load(sys.stdin) for s in e.values() for u in s.values() for v in u))' 2>/dev/null); then
+    echo "!! $(basename "$dir"): could not ask the Debian archive for $source in unstable" >&2
+    status=2; continue
+  fi
+  if [[ -z $latest ]]; then
+    echo "!! $(basename "$dir"): the Debian archive lists no $source source package in unstable" >&2
+    status=2; continue
+  fi
+  newer=""
+  for version in $latest; do
+    if dpkg --compare-versions "$version" gt "$base"; then newer+=" $version"; fi
+  done
+  if [[ -n $newer ]]; then
+    echo "!! $(basename "$dir"): Debian unstable has $source${newer}; this repository rebuilds $base."
+    echo "   Point DSC= and SHA256= in $upstream at the new .dsc, add a changelog entry, make build PKG=$dir"
+    ((status == 2)) || status=1
+  else
+    echo "-- $(basename "$dir"): $base is Debian unstable's newest $source"
   fi
 done
 exit "$status"

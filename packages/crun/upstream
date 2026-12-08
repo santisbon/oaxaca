@@ -3,7 +3,10 @@
 # with the orig tarball, its signature and the debian tarball the .dsc lists, unpacks with
 # dpkg-source -x, and lays this directory's debian/ over: one changelog entry. The SHA-256 is of
 # the .dsc file and came out of sha256sum on the download on 2026-12-07; the .dsc's own
-# checksums cover the tarballs. make upstream-check does not follow this URL: its second check
-# reads Launchpad URLs only.
+# checksums cover the tarballs. make upstream-check fails when Debian unstable has a crun above
+# 1.31-1, and when stonking publishes a crun above UBUNTU_BASE=, stonking's crun on 2026-12-07
+# (Launchpad's getPublishedSources: 1.21-1ubuntu3, Release pocket), the version this rebuild
+# replaces.
 DSC=https://deb.debian.org/debian/pool/main/c/crun/crun_1.31-1.dsc
 SHA256=2f1937fa935a984e557b682ff505c660095be9803d4baffc5b4dc4ea9c697526
+UBUNTU_BASE=1.21-1ubuntu3

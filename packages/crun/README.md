@@ -11,7 +11,7 @@ The package keeps Debian's source and binary names and the version `1.31-1oaxaca
 
 | Path | What |
 |---|---|
-| `upstream` | the URL and SHA-256 of Debian's `.dsc`; `scripts/build.sh` downloads the source package into `build/dsc/crun/`, unpacks it, and lays this `debian/` over Debian's |
+| `upstream` | the URL and SHA-256 of Debian's `.dsc`, which `scripts/build.sh` downloads into `build/dsc/crun/`, unpacks, and lays this `debian/` over; and `UBUNTU_BASE=`, `stonking`'s crun version, which `make upstream-check` compares with Ubuntu's newer uploads |
 | `debian/changelog.in` | our entry, put on top of Debian's changelog at build time |
 
 No fork of crun: the orig tarball and `debian/` stay Debian's apart from the changelog entry.

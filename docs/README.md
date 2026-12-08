@@ -50,7 +50,7 @@ Nothing is ever installed and then stripped out: the root filesystem is assemble
   - [`git` with `dpkg --compare-versions` (`make check-versions`)](#git-with-dpkg---compare-versions-make-check-versions)
   - [`mmdebstrap` with `dpkg-scanpackages` (`make upgrade-test`)](#mmdebstrap-with-dpkg-scanpackages-make-upgrade-test)
   - [`qemu-system-x86_64` on the published desktop (`make session-upgrade-test`)](#qemu-system-x86_64-on-the-published-desktop-make-session-upgrade-test)
-  - [`curl` with GitHub's API (`make upstream-check`)](#curl-with-githubs-and-launchpads-apis-make-upstream-check)
+  - [`curl` with GitHub's, Launchpad's and the Debian archive's APIs (`make upstream-check`)](#curl-with-githubs-launchpads-and-the-debian-archives-apis-make-upstream-check)
   - [GitHub Actions (`.github/workflows/upstream-check.yml`)](#github-actions-githubworkflowsupstream-checkyml)
   - [`scripts/suspend-baseline.sh` (measurement, not build)](#scriptssuspend-baselinesh-measurement-not-build)
 - [How the pieces fit together](#how-the-pieces-fit-together)
@@ -402,7 +402,7 @@ scripts/
   repo-publish.sh    publishes build/ into the apt repository with aptly; refuses a published version with different content; --seed fills a new workstation's aptly database from the published repository
   version-check.sh   fails when a package directory changed since the last v* tag without a version bump (step 8)
   upgrade-test.sh    upgrades the published packages to build/ in a throwaway chroot (step 8)
-  upstream-check.sh  fails when a program repackaged from its GitHub release (RELEASES= in packages/*/upstream) has a newer release (make upstream-check)
+  upstream-check.sh  fails when a program repackaged from its GitHub release (RELEASES= in packages/*/upstream) has a newer release, or a rebuilt Ubuntu or Debian source package (DSC=) a newer upload (make upstream-check)
   vendor-copyright.py  writes the debian/copyright paragraphs for a vendored Rust crate tree, from each crate's license field (texts in licenses/)
   rootfs-create.sh   builds the root filesystem tarball with mmdebstrap (steps 3, 4, 6 and 7; PROFILE=base|session|desktop|live)
   keys/xtradeb.gpg   the xtradeb PPA's signing key, for the Chromium the desktop and live profiles install (docs/6, choice 3)
@@ -580,7 +580,7 @@ The upgrade test above upgrades packages in a chroot, where no desktop runs. An 
 make session-upgrade-test          # needs build/*.deb, KVM, and network access to the published archive
 ```
 
-### `curl` with GitHub's and Launchpad's APIs (`make upstream-check`)
+### `curl` with GitHub's, Launchpad's and the Debian archive's APIs (`make upstream-check`)
 
 `scripts/upstream-check.sh` covers the packages that repackage a program's GitHub release, the ones whose `upstream` file sets `RELEASES=<owner>/<repo>` (today `packages/asusctl`, `packages/disktree`, `packages/fantasi`, `packages/flowtunes`, `packages/folio`, `packages/gliff`, `packages/iphonebridge`, `packages/local-ai`, `packages/localsend`, `packages/owe`, `packages/qtengine`, `packages/speedtest`, `packages/superwhisper`, `packages/themes-backgrounds`, `packages/themes-intros`, `packages/themes-loops` and `packages/ttfx`). For each one it asks GitHub's API for the latest release of the GitHub repository it names (drafts and pre-releases skipped), drops a leading `v` from the release's tag and compares it with the upstream part of the version in the package's `debian/changelog`, or for `packages/iphonebridge`, which has no changelog, the version in the release `.deb`'s file name. A newer release fails the check and names the file to update; a package can sit behind its software's own releases unnoticed otherwise, and LocalSend receives files over the network. The weekly workflow `.github/workflows/upstream-check.yml` (Mondays 14:00 UTC, plus a "Run workflow" button) runs the same target, so a new release turns up as GitHub's failed-workflow notification. Exit status: 0 current, 1 a newer release, 2 GitHub could not be asked.
 
@@ -601,7 +601,16 @@ The same command also covers the Ubuntu source packages this repository rebuilds
 -- plymouth: 24.004.60+git20250831.4a3c171d-0ubuntu10 is Ubuntu's newest plymouth in stonking
 ```
 
+The command also covers the Debian source packages this repository rebuilds in place of `stonking`'s older version, the ones whose `upstream` file sets `DSC=` to a file in Debian's pool on `deb.debian.org` (today `packages/crun`). For each one it makes two checks. First, it asks the Debian archive's madison API (`https://api.ftp-master.debian.org/madison`) for the source package's version in Debian unstable, and fails when that version is above the one in the `DSC=` URL. Second, if the package's `upstream` file sets `UBUNTU_BASE=<version>` (the version `stonking` had when the rebuild was added), it asks Launchpad's API the same way as for the Ubuntu rebuilds above and fails when the release, `-updates` or `-security` pocket has a version above `UBUNTU_BASE=`. Such an upload either outranks the rebuild, so apt replaces it, or changes the package the rebuild replaces. The lines for crun on 2026-12-07:
+
+```
+-- crun: 1.21-1ubuntu3 is Ubuntu's newest crun in stonking
+-- crun: 1.31-1 is Debian unstable's newest crun
+```
+
 A newer Ubuntu upload of a rebuilt package: read its changelog for the distro's patch (the patch's upstream commit, named in the patch's DEP-3 header). If the upload carries the fix, the rebuild can go, since apt already prefers Ubuntu's package. If not, rebase: in the package's `upstream`, point `DSC=` at the new `.dsc` and set `SHA256=` from `sha256sum` of the download, add a changelog entry with the new base version, `make build PKG=packages/<package>`, then publish.
+
+A newer Debian upload of a Debian rebuild (`packages/crun`): in the package's `upstream`, point `DSC=` at the new `.dsc` in Debian's pool and set `SHA256=` from `sha256sum` of the download, add a changelog entry with the new version, `make build PKG=packages/<package>`, then publish. A newer `stonking` upload of the package a Debian rebuild replaces: read the package's README for why the rebuild exists and check whether Ubuntu's upload makes the rebuild unneeded (for crun, a crun of 1.26 or later); if the rebuild stays, set `UBUNTU_BASE=` in its `upstream` to the newest version Launchpad lists.
 
 A new LocalSend release: in `packages/localsend/upstream`, change the version in both URLs and both SHA-256s (GitHub shows each file's SHA-256 on the release page), add a changelog entry, `make build PKG=packages/localsend`, then publish. A new ttfx release: see `packages/ttfx/README.md`. A new Superwhisper release: in `packages/superwhisper/debian/postinst.in`, change the version and the SHA-256, add a changelog entry to `packages/superwhisper/debian/changelog.in`, `make build PKG=packages/superwhisper`, then publish. A new iphonebridge release: in `packages/iphonebridge/upstream`, point `DEB=` at the new release's `.deb` and set `SHA256=` to the digest GitHub shows for that file, `make build PKG=packages/iphonebridge`, then publish.
 
