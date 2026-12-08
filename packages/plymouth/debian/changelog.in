@@ -1,3 +1,14 @@
+plymouth (24.004.60+git20250831.4a3c171d-0ubuntu10.1oaxaca1) @BASE_SERIES@; urgency=medium
+
+  * Rebuild on Ubuntu's 24.004.60+git20250831.4a3c171d-0ubuntu10.1 from
+    @BASE_SERIES@-updates, which outranked
+    24.004.60+git20250831.4a3c171d-0ubuntu10oaxaca2 and adds
+    Ubuntu's fix that draws the splash once across a tiled monitor
+    (LP: #2167376). script-check-console-viewer.patch and
+    shutdown-handoff.patch apply unchanged.
+
+ -- @MAINTAINER@  Tue, 08 Dec 2026 13:32:00 -0600
+
 plymouth (24.004.60+git20250831.4a3c171d-0ubuntu10oaxaca2) @BASE_SERIES@; urgency=medium
 
   * shutdown-handoff.patch: the halt, kexec, poweroff and reboot units start

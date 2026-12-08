@@ -71,8 +71,13 @@ case $profile in
   # depends on Ubuntu's plymouth at its exact version, so without our .deb apt took the next
   # package providing plymouth-theme, plymouth-theme-hamara, and the DejaVu fonts it depends on
   # (the image from the published repository has plymouth-theme-ubuntu-text).
+  # crun and passt are our rebuilds of packages the base series also has (packages/crun,
+  # packages/passt; docs/6 choices 153 and 154). podman pulls them in by name, and mmdebstrap's
+  # apt sees only the archive and the .debs given here, so without their .debs the image gets
+  # the base series' crun and passt. Every package rebuilt in place of an archive package goes
+  # on this list; the manifest check after mmdebstrap fails the build when one is missing.
   desktop) parts="archive-keyring apt-source base hybrid-backlight nvidia session fonts desktop tools shell themes config"
-           debs="quickshell asdcontrol hyprland-preview-share-picker folio qtengine $DISTRO_ID-local-ai $DISTRO_ID-themes-intros $DISTRO_ID-themes-loops $DISTRO_ID-themes-backgrounds localsend ttfx $DISTRO_ID-hyprland-titlebars owe disktree gliff $DISTRO_ID-speedtest plymouth libplymouth5 plymouth-label plymouth-theme-ubuntu-text"
+           debs="quickshell asdcontrol hyprland-preview-share-picker folio qtengine $DISTRO_ID-local-ai $DISTRO_ID-themes-intros $DISTRO_ID-themes-loops $DISTRO_ID-themes-backgrounds localsend ttfx $DISTRO_ID-hyprland-titlebars owe disktree gliff $DISTRO_ID-speedtest plymouth libplymouth5 plymouth-label plymouth-theme-ubuntu-text crun passt"
            browser=1 ;;
   # live: the desktop plus casper's live session and the installer, the tree the ISO's squashfs
   # is made from (scripts/iso-create.sh). The initramfs is rebuilt at the end so that casper's
@@ -81,7 +86,7 @@ case $profile in
   # Calamares with one patch (packages/calamares: Replace mode no longer crashes when encryption
   # is confirmed after a partition was chosen); they depend on each other at the exact version.
   live) parts="archive-keyring apt-source base hybrid-backlight nvidia session fonts desktop tools shell themes config live installer"
-        debs="quickshell asdcontrol hyprland-preview-share-picker folio qtengine $DISTRO_ID-local-ai $DISTRO_ID-themes-intros $DISTRO_ID-themes-loops $DISTRO_ID-themes-backgrounds localsend ttfx $DISTRO_ID-hyprland-titlebars owe disktree gliff $DISTRO_ID-speedtest plymouth libplymouth5 plymouth-label plymouth-theme-ubuntu-text calamares calamares-data libcalamares3.3 libcalamaresui3.3"
+        debs="quickshell asdcontrol hyprland-preview-share-picker folio qtengine $DISTRO_ID-local-ai $DISTRO_ID-themes-intros $DISTRO_ID-themes-loops $DISTRO_ID-themes-backgrounds localsend ttfx $DISTRO_ID-hyprland-titlebars owe disktree gliff $DISTRO_ID-speedtest plymouth libplymouth5 plymouth-label plymouth-theme-ubuntu-text crun passt calamares calamares-data libcalamares3.3 libcalamaresui3.3"
         browser=1
         extra_hooks=(--customize-hook='chroot "$1" update-initramfs -u -k all') ;;
   *) echo "unknown PROFILE '$profile' (base, session, desktop or live)" >&2; exit 1 ;;
@@ -298,6 +303,31 @@ mmdebstrap \
   "deb $security $BASE_SERIES-security $components" \
   "${vendor_sources[@]}" \
   "${our_sources[@]}"
+# A package that build/ holds at a newer version than the image installed is a rebuild the image
+# missed: apt took the archive's older version because the package is not on the profile's debs=
+# list (crun and passt were missing from it until 2026-12-08). Only for the desktop and live
+# profiles, the ones the ISO is made from (base and session leave most rebuilds out on purpose),
+# and only for SOURCE=build: the published image takes whatever the published repository has.
+if [[ $source == build && ( $profile == desktop || $profile == live ) ]]; then
+  declare -A built=()
+  for f in "$here"/build/*.deb; do
+    [[ -f $f ]] || continue
+    read -r name ver < <(dpkg-deb -W --showformat='${Package} ${Version}\n' "$f")
+    if [[ -z ${built[$name]:-} ]] || dpkg --compare-versions "$ver" gt "${built[$name]}"; then built[$name]=$ver; fi
+  done
+  missed=()
+  while IFS=$'\t' read -r name ver; do
+    [[ -n ${built[$name]:-} ]] || continue
+    if dpkg --compare-versions "$ver" lt "${built[$name]}"; then
+      missed+=("$name: image has $ver, build/ has ${built[$name]}")
+    fi
+  done < "$manifest"
+  if (( ${#missed[@]} )); then
+    printf '!! %s\n' "${missed[@]}" >&2
+    echo "!! the image missed these rebuilds: add each to debs= for PROFILE=$profile in $0 ($tmp kept)" >&2
+    exit 1
+  fi
+fi
 mv "$tmp" "$out"
 "$here/scripts/apt-cache-prune.sh" "$apt_cache"
 echo "done: $(du -h "$out" | cut -f1) $out ($(wc -l < "$manifest") packages, list in $manifest)"
