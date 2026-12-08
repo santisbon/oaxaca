@@ -301,6 +301,7 @@ for i in \$(seq 120); do
     sleep 1
 done
 from=\$(dpkg-query -W -f='\${Version}' $id-desktop)
+tools_from=\$(dpkg-query -W -f='\${Version}' $id-tools)
 echo "bar widgets before upgrade: \$(bar_widgets)"
 shell_before=\$(pgrep -u tester -f 'quickshell.*-p /usr/share/$id/shell' | head -1)
 # build/ as a flat archive (copied into the image), and the sudo rule an administrator's own
@@ -336,6 +337,9 @@ if apt-get install -y -q voxtype >/dev/null 2>&1; then voxtype_before=yes; else 
   pkill -CONT -x dpkg
 ) &
 updater_window=\$!
+# Its errors go nowhere: killing it while grep writes into its \$(...) leaves grep printing
+# "write error: Broken pipe" on the serial console, where the words cut into the next report line
+# ("grep: update exit: 0", 2026-12-08).
 (
   peak=0
   while :; do
@@ -343,7 +347,7 @@ updater_window=\$!
     if [ "\$now" -gt "\$peak" ]; then peak=\$now; echo "\$peak" > /tmp/updater-peak; fi
     sleep 0.2
   done
-) &
+) 2>/dev/null &
 updater_watch=\$!
 # The user's update in the environment the user manager got at login, which a terminal opened
 # before the update also has.
@@ -358,6 +362,7 @@ echo "updater runs in dpkg's window: \$(cat /tmp/updater-window-runs 2>/dev/null
 echo "dpkg audit lines: \$(dpkg --audit | wc -l)"
 echo "dpkg temporary files left: \$(find /usr /etc -xdev \( -name '*.dpkg-new' -o -name '*.dpkg-tmp' \) 2>/dev/null | wc -l)"
 to=\$(dpkg-query -W -f='\${Version}' $id-desktop)
+echo "tools upgrade: \$tools_from -> \$(dpkg-query -W -f='\${Version}' $id-tools)"
 # Nothing the update does may start the screen recorder's region picker or the recorder.
 echo "capture after update: slurp=\$(pgrep -cx slurp) recorder=\$(pgrep -cx gpu-screen-reco)"
 echo "upgrade: \$from -> \$to"
@@ -954,7 +959,15 @@ if [[ $upgrade == 1 ]]; then
   check "^superwhisper remove exit: 0$"
   check "^superwhisper after removal: package=0 opt=0 default=0$"
   check "^updater peak during update: [0-9]\{1,3\}$"
-  check "^updater runs in dpkg's window: 5 ([1-9]"
+  # dpkg's window opens only when the update replaces the tools package. A release whose build/ has
+  # the published tools package (2026-12-07: crun alone) has no window, and the updater must then
+  # not have run in one.
+  if grep -q '^tools upgrade: \(.*\) -> \1$' <<< "$report"; then
+    check "^updater runs in dpkg's window: 0 (0 temporary files)$"
+  else
+    check "^tools upgrade: .* -> ${up_ver[$DISTRO_ID-tools]//./\\.}$"
+    check "^updater runs in dpkg's window: 5 ([1-9]"
+  fi
   check "^dpkg audit lines: 0$"
   check "^dpkg temporary files left: 0$"
   check "^capture after update: slurp=0 recorder=0$"
