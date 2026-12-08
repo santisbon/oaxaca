@@ -1,0 +1,9 @@
+# Read by scripts/build.sh for packages in "3.0 (quilt)" format. DSC= names Debian's source
+# package for crun 1.31-1 (testing and unstable), which build.sh downloads into build/dsc/crun/
+# with the orig tarball, its signature and the debian tarball the .dsc lists, unpacks with
+# dpkg-source -x, and lays this directory's debian/ over: one changelog entry. The SHA-256 is of
+# the .dsc file and came out of sha256sum on the download on 2026-12-07; the .dsc's own
+# checksums cover the tarballs. make upstream-check does not follow this URL: its second check
+# reads Launchpad URLs only.
+DSC=https://deb.debian.org/debian/pool/main/c/crun/crun_1.31-1.dsc
+SHA256=2f1937fa935a984e557b682ff505c660095be9803d4baffc5b4dc4ea9c697526
