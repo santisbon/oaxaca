@@ -1,0 +1,8 @@
+# Read by scripts/build.sh for packages in "3.0 (quilt)" format. DSC= names Ubuntu's own source
+# package for uwsm in stonking (0.26.6+ds-1, universe, synced unchanged from Debian), which
+# build.sh downloads into build/dsc/uwsm/ with the orig and debian tarballs the .dsc lists,
+# unpacks with dpkg-source -x, and lays this directory's debian/ over: one patch, its series line
+# (appended to Debian's two) and one changelog entry. The SHA-256 is of the .dsc file and came out
+# of sha256sum on the download on 2026-12-08; the .dsc's own checksums cover the tarballs.
+DSC=https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/uwsm/0.26.6+ds-1/uwsm_0.26.6+ds-1.dsc
+SHA256=c5af9236b07bf93b95f4813fd16e00d224c80ab329eff035c7a88c05064283c8

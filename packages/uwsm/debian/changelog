@@ -1,0 +1,9 @@
+uwsm (0.26.6+ds-1oaxaca1) stonking; urgency=medium
+
+  * Ubuntu's 0.26.6+ds-1 rebuilt for Oaxaca with one patch,
+    fumon-skip-podman-healthchecks.patch: fumon no longer reports the
+    transient units podman runs container health checks in. A startup probe
+    exits 1 until the container is ready, so each local model's start showed
+    "Failed unit detected" and then "Unit recovered".
+
+ -- santisbon <santisbon@users.noreply.github.com>  Tue, 08 Dec 2026 15:54:09 -0600

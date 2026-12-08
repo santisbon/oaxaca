@@ -1,0 +1,77 @@
+Description: fumon: skip podman's health check units
+ Podman runs each health check probe of a container in a transient systemd
+ user unit named <container ID>[-startup][-<hex>].service (hcUnitName in
+ libpod/healthcheck_linux.go), where the container ID is 64 hex digits. A
+ startup probe exits 1 until the container is ready, so its unit enters the
+ failed state on every container start and leaves it on the next probe that
+ passes, and fumon shows "Failed unit detected" followed by "Unit recovered".
+ This patch makes fumon skip those units, both in the check at start and in
+ the main loop. Probe results stay in the journal and in podman's health
+ status for the container.
+Forwarded: no
+Last-Update: 2026-12-08
+---
+--- a/scripts/fumon.sh
++++ b/scripts/fumon.sh
+@@ -110,6 +110,33 @@
+ 	printf "%s" "$ss_str"
+ }
+ 
++is_podman_healthcheck() {
++	# true if $1 is one of the transient units podman runs a container's
++	# health check in: <container ID>[-startup][-<hex>].service, where the
++	# container ID is 64 hex digits. A probe exits 1 until the container is
++	# ready, so these units fail on every container start and recover on the
++	# next probe that passes.
++	hc_rest=${1%.service}
++	[ "$hc_rest" != "$1" ] || return 1
++	# a leading digit arrives from the D-Bus object path escaped as _3<digit>
++	case "$hc_rest" in
++	_3[0-9]*) hc_rest=${hc_rest#_3} ;;
++	esac
++	hc_id=${hc_rest%%-*}
++	[ "${#hc_id}" = "64" ] || return 1
++	case "$hc_id" in
++	*[!0-9a-f]*) return 1 ;;
++	esac
++	hc_rest=${hc_rest#"$hc_id"}
++	hc_rest=${hc_rest#-startup}
++	case "$hc_rest" in
++	'') return 0 ;;
++	-*[!0-9a-f]* | -) return 1 ;;
++	-*) return 0 ;;
++	*) return 1 ;;
++	esac
++}
++
+ check_failed_units() {
+ 	# checks for failed units, notifies if there are
+ 	COUNTER=0
+@@ -123,12 +150,15 @@
+ 	# parse and count failed units
+ 	while read -r line; do
+ 		[ -n "$line" ] || continue
++		is_podman_healthcheck "$line" && continue
+ 		FAILED_UNITS="${FAILED_UNITS}${FAILED_UNITS:+ }${line}"
+ 		COUNTER=$((COUNTER + 1))
+ 	done <<- EOF
+ 		$FAILED_UNITS_RAW
+ 	EOF
+ 
++	[ "$COUNTER" -gt "0" ] || return 0
++
+ 	if [ "$COUNTER" -gt "1" ]; then
+ 		HEADER="${COUNTER} Failed units detected"
+ 	elif [ "$COUNTER" = "1" ]; then
+@@ -182,6 +212,11 @@
+ 		;;
+ 	esac
+ 
++	# podman's health check units fail and recover on every container start
++	if is_podman_healthcheck "$UNIT"; then
++		continue
++	fi
++
+ 	if list_contains "${FAILED_UNITS}" "$UNIT"; then
+ 		case "$line" in
+ 		# still in failed state
