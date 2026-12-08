@@ -1,0 +1,8 @@
+# Read by scripts/build.sh for packages in "3.0 (quilt)" format. DSC= names Ubuntu's own source
+# package for passt in stonking (0.0~git20260728.f8df3f1-1, universe, synced unchanged from
+# Debian), which build.sh downloads into build/dsc/passt/ with the orig and debian tarballs the
+# .dsc lists, unpacks with dpkg-source -x, and lays this directory's debian/ over: one patch, its
+# series line and one changelog entry. The SHA-256 is of the .dsc file and came out of sha256sum
+# on the download on 2026-12-08; the .dsc's own checksums cover the tarballs.
+DSC=https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/passt/0.0~git20260728.f8df3f1-1/passt_0.0~git20260728.f8df3f1-1.dsc
+SHA256=ac07f2c622d7cec4c84cc2512563e63e4b220d9c0b3543afceef993e2654f8c9

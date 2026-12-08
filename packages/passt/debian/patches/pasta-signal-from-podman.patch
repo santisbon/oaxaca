@@ -1,0 +1,26 @@
+Description: let pasta receive SIGTERM from podman
+ Rootless podman runs pasta for the rootless network namespace, and when
+ the last container on that namespace's networks is removed, podman stops
+ pasta with SIGTERM. The apparmor package's /etc/apparmor.d/podman gives
+ podman the label "podman" (an unconfined profile, but not the label
+ "unconfined"), and the pasta profile has no signal rule, so AppArmor denies
+ the signal: podman rm exits 125 with "rootless netns: kill network process:
+ permission denied", and a systemd unit that runs podman rm in ExecStop=
+ ends failed. This rule allows SIGTERM from the podman profile only.
+Bug-Ubuntu: https://bugs.launchpad.net/ubuntu/+source/passt/+bug/2154379
+Forwarded: not-needed
+Last-Update: 2026-12-08
+---
+--- a/contrib/apparmor/usr.bin.pasta
++++ b/contrib/apparmor/usr.bin.pasta
+@@ -18,6 +18,10 @@
+ profile pasta /usr/bin/pasta{,.avx2} flags=(attach_disconnected) {
+   include <abstractions/pasta>
+ 
++  # podman rm stops the rootless network namespace's pasta with SIGTERM
++  # (Launchpad bug 2154379).
++  signal (receive) set=(term) peer=podman,
++
+   # Alternatively: include <abstractions/user-tmp>
+   /tmp/**				rw,	# tap_sock_unix_open(),
+ 						# tap_sock_unix_init(), pcap(),

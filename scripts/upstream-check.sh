@@ -20,10 +20,10 @@
 # The second check is for the Ubuntu source packages this repository rebuilds with a patch: every
 # package directory whose upstream file sets DSC= to a Launchpad source file
 # (https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/<source>/<version>/..., today
-# packages/plymouth and packages/calamares). It asks Launchpad's API which versions of <source>
-# are published in the base series (getPublishedSources on the primary archive, status
-# Published) and fails when the release, -updates or -security pocket has a version above
-# <version>, the one the rebuild starts from. Why: the rebuild's version (<version> plus
+# packages/plymouth, packages/calamares and packages/passt). It asks Launchpad's API which
+# versions of <source> are published in the base series (getPublishedSources on the primary
+# archive, status Published) and fails when the release, -updates or -security pocket has a
+# version above <version>, the one the rebuild starts from. Why: the rebuild's version (<version> plus
 # "<distro id><n>") ranks below Ubuntu's next upload, so apt replaces the rebuild with Ubuntu's
 # package once that upload is published, keeping Oaxaca's fix only if Ubuntu's upload carries it
 # (docs/1, Version scheme). After the base series' release (stonking, 2026-10-15) such an upload

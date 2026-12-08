@@ -1,0 +1,10 @@
+passt (0.0~git20260728.f8df3f1-1oaxaca1) stonking; urgency=medium
+
+  * Ubuntu's 0.0~git20260728.f8df3f1-1 rebuilt for Oaxaca with one
+    patch, pasta-signal-from-podman.patch: the pasta AppArmor profile
+    allows SIGTERM from the podman profile. Without it, podman rm of the
+    last container on the rootless network namespace fails with "rootless
+    netns: kill network process: permission denied", and each local model's
+    systemd unit ends failed when the model stops (LP: #2154379).
+
+ -- santisbon <santisbon@users.noreply.github.com>  Tue, 08 Dec 2026 13:13:42 -0600
