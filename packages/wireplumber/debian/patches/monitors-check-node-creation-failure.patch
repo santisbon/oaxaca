@@ -1,0 +1,60 @@
+Description: monitors: check for node creation failure in the create-node hooks
+ Node() and LocalNode() return nil when the factory fails, but the
+ libcamera, v4l2 and bluez create-node hooks dereferenced the result
+ unconditionally. The create-device hooks already check theirs.
+Author: Orestis Floros <orestisflo@gmail.com>
+Origin: upstream, https://gitlab.freedesktop.org/pipewire/wireplumber/-/commit/7c3bf214b7026ff7bb32e94d7489dcadbc4580b5
+Applied-Upstream: 0.5.18
+Last-Update: 2026-12-08
+---
+diff --git a/src/scripts/monitors/bluez/create-node.lua b/src/scripts/monitors/bluez/create-node.lua
+index cec20ce0d..6e6504b5b 100644
+--- a/src/scripts/monitors/bluez/create-node.lua
++++ b/src/scripts/monitors/bluez/create-node.lua
+@@ -40,6 +40,12 @@ AsyncEventHook {
+ 
+         -- Create the node
+         local node = LocalNode("adapter", properties)
++        if node == nil then
++          transition:return_error ("Failed to create BT node " ..
++              tostring (properties ["node.name"]))
++          return
++        end
++
+         node:activate(Features.ALL, function (n, e)
+           if e ~= nil then
+             transition:return_error ("Failed to activate BT node " ..
+diff --git a/src/scripts/monitors/libcamera/create-node.lua b/src/scripts/monitors/libcamera/create-node.lua
+index 517feeed0..ffa16892e 100644
+--- a/src/scripts/monitors/libcamera/create-node.lua
++++ b/src/scripts/monitors/libcamera/create-node.lua
+@@ -40,6 +40,12 @@ AsyncEventHook {
+ 
+         -- create the node
+         local node = LocalNode ("spa-node-factory", properties)
++        if node == nil then
++          transition:return_error ("Failed to create libcamera node " ..
++              tostring (properties ["node.name"]))
++          return
++        end
++
+         node:activate (Features.ALL, function (n, e)
+           if e ~= nil then
+             transition:return_error ("Failed to activate libcamera node " ..
+diff --git a/src/scripts/monitors/v4l2/create-node.lua b/src/scripts/monitors/v4l2/create-node.lua
+index d976e0ca5..1d4d9a0b5 100644
+--- a/src/scripts/monitors/v4l2/create-node.lua
++++ b/src/scripts/monitors/v4l2/create-node.lua
+@@ -41,6 +41,12 @@ AsyncEventHook {
+ 
+         -- create the node
+         local node = Node ("spa-node-factory", properties)
++        if node == nil then
++          transition:return_error ("Failed to create V4L2 node " ..
++              tostring (properties ["node.name"]))
++          return
++        end
++
+         node:activate (Features.ALL, function (n, e)
+           if e ~= nil then
+             transition:return_error ("Failed to activate V4L2 node " ..

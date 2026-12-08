@@ -1,0 +1,8 @@
+# Read by scripts/build.sh for packages in "3.0 (quilt)" format. DSC= names Ubuntu's own source
+# package for wireplumber in stonking (0.5.17-1ubuntu1, main), which build.sh downloads into
+# build/dsc/wireplumber/ with the orig and debian tarballs the .dsc lists, unpacks with
+# dpkg-source -x, and lays this directory's debian/ over: one patch, its series line (appended
+# to Ubuntu's two) and one changelog entry. The SHA-256 is of the .dsc file and came out of
+# sha256sum on the download on 2026-12-08; the .dsc's own checksums cover the tarballs.
+DSC=https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/wireplumber/0.5.17-1ubuntu1/wireplumber_0.5.17-1ubuntu1.dsc
+SHA256=85f5fb9eea11cb2362b6e2cac8e4953e81799edfc98b50d792c05f7d61f475f1

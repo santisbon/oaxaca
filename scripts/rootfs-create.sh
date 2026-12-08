@@ -71,14 +71,16 @@ case $profile in
   # depends on Ubuntu's plymouth at its exact version, so without our .deb apt took the next
   # package providing plymouth-theme, plymouth-theme-hamara, and the DejaVu fonts it depends on
   # (the image from the published repository has plymouth-theme-ubuntu-text).
-  # crun, passt and uwsm are our rebuilds of packages the base series also has (packages/crun,
-  # packages/passt, packages/uwsm; docs/6 choices 153, 154 and 155). podman pulls in crun and
-  # passt by name and the session package depends on uwsm, and mmdebstrap's apt sees only the
-  # archive and the .debs given here, so without their .debs the image gets the base series'
-  # packages. Every package rebuilt in place of an archive package goes on this list; the
-  # manifest check after mmdebstrap fails the build when one is missing.
+  # crun, passt, uwsm and wireplumber are our rebuilds of packages the base series also has
+  # (packages/crun, packages/passt, packages/uwsm, packages/wireplumber; docs/6 choices 153 to
+  # 156). podman pulls in crun and passt by name, the session package depends on uwsm, and
+  # the base package's pipewire-audio pulls in wireplumber, which depends on libwireplumber-0.5-0
+  # at its exact version; mmdebstrap's apt sees only the archive and the .debs given here, so
+  # without their .debs the image gets the base series' packages. Every package rebuilt in place
+  # of an archive package goes on this list; the manifest check after mmdebstrap fails the build
+  # when one is missing.
   desktop) parts="archive-keyring apt-source base hybrid-backlight nvidia session fonts desktop tools shell themes config"
-           debs="quickshell asdcontrol hyprland-preview-share-picker folio qtengine $DISTRO_ID-local-ai $DISTRO_ID-themes-intros $DISTRO_ID-themes-loops $DISTRO_ID-themes-backgrounds localsend ttfx $DISTRO_ID-hyprland-titlebars owe disktree gliff $DISTRO_ID-speedtest plymouth libplymouth5 plymouth-label plymouth-theme-ubuntu-text crun passt uwsm"
+           debs="quickshell asdcontrol hyprland-preview-share-picker folio qtengine $DISTRO_ID-local-ai $DISTRO_ID-themes-intros $DISTRO_ID-themes-loops $DISTRO_ID-themes-backgrounds localsend ttfx $DISTRO_ID-hyprland-titlebars owe disktree gliff $DISTRO_ID-speedtest plymouth libplymouth5 plymouth-label plymouth-theme-ubuntu-text crun passt uwsm wireplumber libwireplumber-0.5-0"
            browser=1 ;;
   # live: the desktop plus casper's live session and the installer, the tree the ISO's squashfs
   # is made from (scripts/iso-create.sh). The initramfs is rebuilt at the end so that casper's
@@ -87,7 +89,7 @@ case $profile in
   # Calamares with one patch (packages/calamares: Replace mode no longer crashes when encryption
   # is confirmed after a partition was chosen); they depend on each other at the exact version.
   live) parts="archive-keyring apt-source base hybrid-backlight nvidia session fonts desktop tools shell themes config live installer"
-        debs="quickshell asdcontrol hyprland-preview-share-picker folio qtengine $DISTRO_ID-local-ai $DISTRO_ID-themes-intros $DISTRO_ID-themes-loops $DISTRO_ID-themes-backgrounds localsend ttfx $DISTRO_ID-hyprland-titlebars owe disktree gliff $DISTRO_ID-speedtest plymouth libplymouth5 plymouth-label plymouth-theme-ubuntu-text crun passt uwsm calamares calamares-data libcalamares3.3 libcalamaresui3.3"
+        debs="quickshell asdcontrol hyprland-preview-share-picker folio qtengine $DISTRO_ID-local-ai $DISTRO_ID-themes-intros $DISTRO_ID-themes-loops $DISTRO_ID-themes-backgrounds localsend ttfx $DISTRO_ID-hyprland-titlebars owe disktree gliff $DISTRO_ID-speedtest plymouth libplymouth5 plymouth-label plymouth-theme-ubuntu-text crun passt uwsm wireplumber libwireplumber-0.5-0 calamares calamares-data libcalamares3.3 libcalamaresui3.3"
         browser=1
         extra_hooks=(--customize-hook='chroot "$1" update-initramfs -u -k all') ;;
   *) echo "unknown PROFILE '$profile' (base, session, desktop or live)" >&2; exit 1 ;;

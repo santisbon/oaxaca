@@ -1,0 +1,10 @@
+wireplumber (0.5.17-1ubuntu1oaxaca1) @BASE_SERIES@; urgency=medium
+
+  * Ubuntu's 0.5.17-1ubuntu1 rebuilt for @DISTRO_NAME@ with one patch,
+    monitors-check-node-creation-failure.patch, WirePlumber's upstream
+    commit 7c3bf214 (in 0.5.18): the bluez, libcamera and v4l2 create-node
+    hooks check whether creating the node failed. Without it, a Bluetooth
+    phone turning its Bluetooth off made the bluez hook fail with a Lua
+    error, and WirePlumber linked no new audio stream until it restarted.
+
+ -- @MAINTAINER@  Tue, 08 Dec 2026 17:22:19 -0600
