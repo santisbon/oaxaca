@@ -11,7 +11,9 @@
 #   1. mmdebstrap installs the minbase variant of the base series (release, -updates and
 #      -security pockets; main, restricted, universe and multiverse; Recommends off, as in the
 #      images built before <id>-base 0.1.6, which is what the installed systems have) and, from the published archive, every package name that is both published and
-#      present in build/. That installed set is N.
+#      present in build/. A DKMS package among them (facetimehd-dkms) is installed by a second apt
+#      run in a customize hook, after shim-signed is configured, as on an installed system (the
+#      comment above dkms_hook says why). That installed set is N.
 #   2. Customize hooks run a script inside the chroot. The script records N's versions, creates a
 #      user whose home is /etc/skel as N shipped it and appends a marker line to one of that
 #      user's files, points apt at build/ (copied in as a flat file archive with a Packages
@@ -190,8 +192,28 @@ exit 0
 INNER
 sed -i "s/@ID@/$DISTRO_ID/g; s/@NAMES@/${names[*]}/g; s|@MIRROR@|$mirror|g; s|@SECURITY@|$security|g; s/@SERIES@/$BASE_SERIES/g" "$inside"
 
-includes=()
-for n in "${names[@]}"; do includes+=("--include=$n"); done
+# A DKMS package (facetimehd-dkms) is installed by a second apt run after the rest of N, as on
+# an installed system, where shim-signed was configured before any DKMS module existed. In one
+# apt run with a first install of shim-signed, shim-signed's postinst finds /var/lib/dkms and
+# runs update-secureboot-policy --enroll-key, which exits 1 without a terminal when a DKMS
+# module is new, so shim-signed and every package depending on it fail to configure
+# (2026-12-07, the first run with facetimehd-dkms published). Installed later, the module only
+# sets off shim-signed's shim-secureboot-policy trigger, which does nothing without a MOK.
+includes=() dkms=()
+for n in "${names[@]}"; do
+  if [[ $n == *-dkms ]]; then dkms+=("$n"); else includes+=("--include=$n"); fi
+done
+# That apt run reads only mmdebstrap's sources.list: by then N's <id>-apt-source has added its own
+# entry for our archive to sources.list.d, with the keyring package's key, and apt refuses two
+# Signed-By values for one source. Dir::Etc::SourceParts points at an empty folder for that run.
+# The sources.list line's signed-by names $our_key, a path on the host that the chroot lacks
+# (mmdebstrap's manual, --keyring: such a key is copied in explicitly), so the hook puts the key
+# at the same path for that apt run and removes it afterwards.
+dkms_hook=()
+if ((${#dkms[@]})); then
+  keydir=$(dirname "$our_key")
+  dkms_hook=(--customize-hook="mkdir -p \"\$1$keydir/sources.list.d\" && cp $our_key \"\$1$our_key\" && chroot \"\$1\" env DEBIAN_FRONTEND=noninteractive apt-get -y -o APT::Install-Recommends=false -o Dir::Etc::SourceParts=$keydir/sources.list.d install ${dkms[*]}; rc=\$?; rm -rf \"\$1$keydir\"; exit \$rc")
+fi
 # The script inside removes mmdebstrap's sources.list, so that from the upgrade on our archive
 # is verified the way an installed system verifies it: the keyring package's file named by the
 # apt-source package's Signed-By.
@@ -206,6 +228,7 @@ mmdebstrap \
   --setup-hook='mkdir -p "$1/var/cache/apt/archives/"' \
   --setup-hook="sync-in $apt_cache /var/cache/apt/archives/" \
   "${includes[@]}" \
+  "${dkms_hook[@]}" \
   --customize-hook="copy-in $stage /var/lib" \
   --customize-hook="upload $inside /usr/local/sbin/$DISTRO_ID-upgrade-test" \
   --customize-hook="chroot \"\$1\" chmod 0755 /usr/local/sbin/$DISTRO_ID-upgrade-test" \
