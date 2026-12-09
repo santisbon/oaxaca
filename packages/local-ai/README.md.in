@@ -7,4 +7,5 @@ Omarchy's local-model engine, `omarchy-local-ai`, packaged for @DISTRO_NAME@'s r
 | `upstream` | the tag tarball's URL and SHA-256, and `RELEASES=omacom/omarchy-local-ai` for `make upstream-check` |
 | `debian/rename-engine` | gives the engine the distro's names at build time, keeping the names `port/rename.sh` in `santisbon/omarchy` keeps (`OMARCHY_*` variables, `org.omarchy.*` labels, Omarchy's addresses) and the catalog's `tier` value; fails on any other "omarchy" left |
 | `debian/patches/gpu-memory-modprobe.patch` | raises an integrated GPU's memory cap through `/etc/modprobe.d` and `update-initramfs` instead of a Limine drop-in, matching `omarchy-apply-gpu-memory` in `santisbon/omarchy` |
+| `debian/patches/catalog-vram-gib.patch` | adds `vram_gib`, the VRAM a variant needs on a discrete GPU, to each row of the engine's recipe list (`list.json`), where `memory_gib` is the whole footprint, for Fantasi's fit check against free VRAM |
 | `debian/rules` | renames a copy of the engine, runs the catalog check Omarchy's recipe runs, and installs the engine with its catalog under `/usr/share/@DISTRO_ID@-local-ai`, linked as `/usr/bin/@DISTRO_ID@-local-ai` |

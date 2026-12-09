@@ -1,1 +1,2 @@
 test-wait-for-engine-line.patch
+needs-vram-gib.patch

@@ -1,3 +1,12 @@
+fantasi (0.3.4-0@DISTRO_ID@2) @BASE_SERIES@; urgency=medium
+
+  * On a discrete GPU, compare the engine's vram_gib for a model with free
+    VRAM, instead of its whole footprint. Z-Image Turbo showed "Needs 14 GB
+    VRAM" and could not start on a 12 GB card, where it uses 8 GiB of VRAM.
+    With an engine that lists no vram_gib, the footprint stands in as before.
+
+ -- @MAINTAINER@  Tue, 08 Dec 2026 18:58:33 -0600
+
 fantasi (0.3.4-0@DISTRO_ID@1) @BASE_SERIES@; urgency=medium
 
   * Initial @DISTRO_NAME@ package of fantasi 0.3.4, an Omarchy v4.6.0 app

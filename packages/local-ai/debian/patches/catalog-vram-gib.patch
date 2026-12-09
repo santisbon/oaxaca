@@ -1,0 +1,38 @@
+Description: List the VRAM a model needs on a discrete GPU as vram_gib
+ recipe_listing() gives each recipe a memory_gib, the larger of the variant's
+ peak_ram_gib and peak_gpu_gib, which is the model's whole footprint, and a
+ memory_kind of "vram" on a discrete GPU. For a variant that keeps its weights in
+ RAM and loads each onto the card when needed (--offload-to-cpu), the footprint
+ is the RAM figure: Z-Image Turbo's variant for cards under 16 GB has
+ peak_ram_gib 14 and peak_gpu_gib 8, so its row says 14. An app that compares
+ the row's memory with free VRAM, as Fantasi does, then finds that a 12 GB card
+ cannot run it. The rows now also carry vram_gib, the variant's peak_gpu_gib on a
+ discrete GPU and null elsewhere; memory_gib keeps its meaning.
+Author: santisbon <santisbon@users.noreply.github.com>
+Forwarded: no
+Last-Update: 2026-12-08
+---
+--- a/agent_local.py
++++ b/agent_local.py
+@@ -1762,6 +1762,9 @@
+       "memory_gib": variant_memory_gib(variant),
+       "ram_gib": variant["peak_ram_gib"] if variant else None,
+       "memory_kind": ("vram" if discrete_vram else "ram") if variant else None,
++      # The VRAM it needs on a discrete GPU. memory_gib is its whole footprint, which for a
++      # variant that keeps its weights in RAM is the RAM figure and says nothing of VRAM.
++      "vram_gib": variant["peak_gpu_gib"] if discrete_vram else None,
+       # What its setup downloads, when the recipe says.
+       "download_gib": recipe.get("download_gib"),
+       "context": variant.get("ctx") if variant else None,
+--- a/tests/engine-test.sh
++++ b/tests/engine-test.sh
+@@ -2758,6 +2758,9 @@
+       discrete_rows["gpu-fit"]["memory_gib"] == 23.3 and discrete_rows["gpu-fit"]["ram_gib"] == 4
+       and discrete_rows["ram-offload"]["memory_gib"] == 20 and discrete_rows["ram-offload"]["ram_gib"] == 20,
+       repr(discrete_rows))
++check("recipe_listing reports the VRAM a variant needs as vram_gib on discrete GPUs",
++      discrete_rows["gpu-fit"]["vram_gib"] == 23.3 and discrete_rows["ram-offload"]["vram_gib"] == 5,
++      repr(discrete_rows))
+ with patch.object(a, "unit_props", return_value={}), patch.object(a, "free_memory", return_value=(64, 48)):
+   picture_row = a.model_record("picture", picture_manifest, profile)
+   text_row = a.model_record("current", manifest, profile)

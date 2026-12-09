@@ -1,0 +1,63 @@
+Description: Compare a model's VRAM figure, not its footprint, with free VRAM
+ The engine's list.json gives each recipe a memory_gib, the model's whole
+ footprint: the larger of the RAM and the VRAM it needs. On a discrete GPU,
+ needsOf() compared that figure with free VRAM, so a variant that keeps its
+ weights in RAM read as needing its RAM figure in VRAM: Z-Image Turbo's variant
+ for cards under 16 GB showed "Needs 14 GB VRAM" and could not start on a 12 GB
+ card, where it uses 8 GiB of VRAM. Against VRAM, needsOf() now takes the row's
+ vram_gib, which the engine lists as the variant's peak GPU memory, and falls
+ back to memory_gib when the engine sends none.
+Author: santisbon <santisbon@users.noreply.github.com>
+Forwarded: no
+Last-Update: 2026-12-08
+---
+--- a/src/models.cpp
++++ b/src/models.cpp
+@@ -320,7 +320,12 @@
+ 
+ // What a model needs to load, as the catalog measured it on this kind of
+ // machine, else what it took the last time it loaded here; 0 when unknown.
++// Against VRAM, the catalog's vram_gib: its memory_gib is the whole footprint,
++// which for a variant that keeps its weights in RAM is the RAM figure.
+ double needsOf(const QJsonObject &model, const QJsonObject &recipe, bool vram) {
++    const double vramGib = recipe.value("vram_gib").toDouble();
++    if (vram && vramGib > 0)
++        return vramGib;
+     const double measured = recipe.value("memory_gib").toDouble();
+     if (measured > 0)
+         return measured;
+--- a/tests/fantasi_tests.cpp
++++ b/tests/fantasi_tests.cpp
+@@ -707,6 +707,32 @@
+         QSettings().remove("model");
+     }
+ 
++    void anOffloadingModelNeedsItsVramFigureNotItsFootprint() {
++        QTemporaryDir dir;
++        const QString state = dir.path() + "/state";
++        QDir().mkpath(state);
++        write(state + "/status.json", q("{'ram_total_gib': 30.8, 'vram_total_gib': 11.9, 'vram_free_gib': 11.6, 'vram_device': 'GPU-1111', 'models': {"
++                                        "'z': {'kind': 'image', 'memory_kind': 'vram', 'name': 'Z-Image Turbo', 'unit': 'inactive'}}}"));
++        // The variant keeps its weights in RAM: a 14 GiB footprint, 8 GiB of it in VRAM.
++        write(state + "/list.json", q("[ {'id': 'z', 'kind': 'image', 'name': 'Z-Image Turbo', 'available': true,"
++                                      " 'memory_gib': 14, 'ram_gib': 14, 'vram_gib': 8, 'memory_kind': 'vram'},"
++                                      "{'id': 'old', 'kind': 'image', 'name': 'Old', 'available': true, 'memory_gib': 13, 'memory_kind': 'vram'}]"));
++        const QString fakeSmi = dir.path() + "/nvidia-smi";
++        write(fakeSmi, "#!/bin/sh\necho '12227, 11878'\n");
++        QFile::setPermissions(fakeSmi, QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner);
++
++        Models models(state, state + "/key", dir.path() + "/no-engine");
++        models.setVramCommand(fakeSmi);
++        QVERIFY(models.memoryIsVram());
++        QTRY_COMPARE(models.memoryFree(), 11.6);
++        QCOMPARE(models.library().value("z").toMap().value("needs").toDouble(), 8.0);
++        QVERIFY(models.library().value("z").toMap().value("fits").toBool());
++        // An engine that sends no vram_gib: the footprint stands in, as before.
++        QCOMPARE(models.library().value("old").toMap().value("needs").toDouble(), 13.0);
++        QVERIFY(!models.library().value("old").toMap().value("fits").toBool());
++        QSettings().remove("model");
++    }
++
+     void aFirstRunOffersWhatFitsAndLastsUntilTheFirstPrompt() {
+         QTemporaryDir dir;
+         const QString state = dir.path() + "/state";

@@ -1,3 +1,12 @@
+oaxaca-local-ai (0.23.1-0oaxaca2) stonking; urgency=medium
+
+  * List the VRAM a model needs on a discrete GPU as vram_gib in the catalog's
+    rows. memory_gib stays the model's whole footprint, which for a variant
+    that keeps its weights in RAM is the RAM figure: Z-Image Turbo's variant
+    for cards under 16 GB lists 14 GiB, of which 8 GiB is VRAM.
+
+ -- santisbon <santisbon@users.noreply.github.com>  Tue, 08 Dec 2026 18:58:33 -0600
+
 oaxaca-local-ai (0.23.1-0oaxaca1) stonking; urgency=medium
 
   * Initial Oaxaca package of omarchy-local-ai 0.23.1, the engine behind
