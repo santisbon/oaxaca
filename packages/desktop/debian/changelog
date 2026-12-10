@@ -1,5 +1,13 @@
 oaxaca-desktop (4.6.0+git20261207.531.22ec3ecb-0oaxaca1) stonking; urgency=medium
 
+  * Epic Games is no longer in Install > Gaming: games it ran didn't see
+    game controllers, and Fortnite crashed. Remove > Gaming > Epic Games
+    still removes a launcher installed earlier.
+
+ -- santisbon <santisbon@users.noreply.github.com>  Thu, 10 Dec 2026 15:06:28 -0600
+
+oaxaca-desktop (4.6.0+git20261207.531.22ec3ecb-0oaxaca1) stonking; urgency=medium
+
   * Omarchy v4.6.0, merged into branch oaxaca of santisbon/omarchy. What was
     left out, and why, is in that branch's PORT-REMOVALS.md.
   * Files is Folio, Omarchy's file manager, in place of Nautilus, and is also

@@ -1,5 +1,13 @@
 @DISTRO_ID@-desktop (@OMARCHY_PORT_VERSION@-0@DISTRO_ID@1) @BASE_SERIES@; urgency=medium
 
+  * Epic Games is no longer in Install > Gaming: games it ran didn't see
+    game controllers, and Fortnite crashed. Remove > Gaming > Epic Games
+    still removes a launcher installed earlier.
+
+ -- @MAINTAINER@  Thu, 10 Dec 2026 15:06:28 -0600
+
+@DISTRO_ID@-desktop (4.6.0+git20261207.531.22ec3ecb-0@DISTRO_ID@1) @BASE_SERIES@; urgency=medium
+
   * Omarchy v4.6.0, merged into branch oaxaca of santisbon/omarchy. What was
     left out, and why, is in that branch's PORT-REMOVALS.md.
   * Files is Folio, Omarchy's file manager, in place of Nautilus, and is also
