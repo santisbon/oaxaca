@@ -4,6 +4,8 @@
     game controllers, and Fortnite crashed. Remove > Gaming > Epic Games
     still removes a launcher installed earlier.
   * Updates also update Flatpak apps, such as Heroic, and their runtimes.
+  * With more than one monitor, games open at the size of the monitor
+    they're started on.
 
  -- @MAINTAINER@  Thu, 10 Dec 2026 15:06:28 -0600
 
