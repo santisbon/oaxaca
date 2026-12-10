@@ -1,3 +1,12 @@
+oaxaca-nvidia (0.1.5) stonking; urgency=medium
+
+  * oaxaca-flatpak-nvidia.timer: after each boot, install the Flatpak
+    GL extensions that match the running NVIDIA driver and remove those
+    for other versions, so Flatpak apps keep the NVIDIA GPU after a driver
+    update.
+
+ -- santisbon <santisbon@users.noreply.github.com>  Thu, 10 Dec 2026 16:03:55 -0600
+
 oaxaca-nvidia (0.1.4) stonking; urgency=medium
 
   * Description: nvidia-prime stays a dependency now that apt installs

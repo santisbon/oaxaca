@@ -1,0 +1,8 @@
+[Unit]
+Description=Match the Flatpak NVIDIA GL extensions to the running driver after each boot
+
+[Timer]
+OnBootSec=1min
+
+[Install]
+WantedBy=timers.target

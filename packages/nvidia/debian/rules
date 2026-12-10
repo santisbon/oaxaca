@@ -14,3 +14,15 @@ dest = debian/$(ID)-nvidia
 override_dh_auto_install:
 	install -D -m 0755 drivers-install $(dest)/usr/sbin/$(ID)-drivers-install
 	install -D -m 0644 drivers-install.8 $(dest)/usr/share/man/man8/$(ID)-drivers-install.8
+	# dh_installsystemd enables the timer it finds under usr/lib/systemd/system; the service
+	# has no [Install] section and runs only when the timer starts it.
+	install -D -m 0755 flatpak-nvidia $(dest)/usr/libexec/$(ID)/flatpak-nvidia
+	install -D -m 0644 flatpak-nvidia.service $(dest)/usr/lib/systemd/system/$(ID)-flatpak-nvidia.service
+	install -D -m 0644 flatpak-nvidia.timer $(dest)/usr/lib/systemd/system/$(ID)-flatpak-nvidia.timer
+
+# The service is only ever started by the timer: started from postinst, a oneshot service
+# would hold the apt run until its Flathub download finished. Starting the timer at install
+# runs the service once soon after (its OnBootSec has long passed), outside apt.
+override_dh_installsystemd:
+	dh_installsystemd --no-start $(ID)-flatpak-nvidia.service
+	dh_installsystemd $(ID)-flatpak-nvidia.timer

@@ -1,0 +1,15 @@
+[Unit]
+Description=Install the Flatpak GL extensions that match the running NVIDIA driver
+# Started by @DISTRO_ID@-flatpak-nvidia.timer, a minute after boot, so the download never
+# holds up the boot or the login screen.
+ConditionPathExists=/sys/module/nvidia/version
+ConditionPathExists=/usr/bin/flatpak
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/@DISTRO_ID@/flatpak-nvidia
+# Offline at boot, or Flathub unreachable: try again later in the same boot.
+Restart=on-failure
+RestartSec=15min

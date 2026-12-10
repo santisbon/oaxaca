@@ -1,0 +1,63 @@
+#!/bin/bash
+# flatpak-nvidia: install the Flatpak GL extensions that match the running NVIDIA driver, and
+# remove the ones for other driver versions.
+#
+# Anatomy: a Flatpak app gets its OpenGL and Vulkan drivers from GL extensions of its runtime
+# (org.freedesktop.Platform.GL.* for 64-bit programs, .GL32.* for 32-bit ones, which Proton
+# games use). Mesa's are the "default" extensions; NVIDIA's are named after the driver version
+# (org.freedesktop.Platform.GL.nvidia-620-73-04 for 620.73.04), and flatpak attaches only the
+# one whose name matches /sys/module/nvidia/version, the driver that is running. apt updates
+# the driver packages, and the new driver runs from the next boot, so the matching extension
+# is fetched at boot: @DISTRO_ID@-flatpak-nvidia.timer starts this script through
+# @DISTRO_ID@-flatpak-nvidia.service a minute after each boot. Without the matching extension
+# a Flatpak app sees only the other GPU.
+#
+# An extension is installed only for an architecture whose Mesa extension is installed
+# (org.freedesktop.Platform.GL.default, .GL32.default), from the same remote: that is the
+# sign that installed runtimes use it. It does nothing without the NVIDIA driver loaded or
+# without flatpak, and nothing when the matching extensions are already installed. The
+# extensions for other driver versions are removed only once the matching ones are in place.
+#
+# Usage: flatpak-nvidia [--dry-run]
+set -u
+dry_run=0
+[[ ${1:-} == --dry-run ]] && dry_run=1
+version_file=${NVIDIA_VERSION_FILE:-/sys/module/nvidia/version}
+
+[[ -r $version_file ]] || exit 0
+command -v flatpak >/dev/null || exit 0
+
+version=$(<"$version_file")
+version=${version//[[:space:]]/}
+if [[ ! $version =~ ^[0-9]+(\.[0-9]+)+$ ]]; then
+  echo "flatpak-nvidia: unexpected NVIDIA driver version '$version' in $version_file" >&2
+  exit 1
+fi
+suffix=nvidia-${version//./-}
+
+run() {
+  echo "+ $*"
+  (( dry_run )) || "$@"
+}
+
+runtimes=$(flatpak list --system --runtime --columns=application,origin) || exit 1
+installed() { awk -v id="$1" '$1 == id { found = 1 } END { exit !found }' <<<"$runtimes"; }
+
+status=0
+for kind in GL GL32; do
+  origin=$(awk -v id="org.freedesktop.Platform.$kind.default" '$1 == id { print $2; exit }' <<<"$runtimes")
+  [[ -n $origin ]] || continue
+  ref=org.freedesktop.Platform.$kind.$suffix
+  installed "$ref" && continue
+  run flatpak install --system -y --noninteractive "$origin" "$ref" || status=1
+done
+(( status == 0 )) || exit "$status"
+
+# Extensions for other NVIDIA driver versions: flatpak never attaches them again once the
+# running driver differs, and each one is a few hundred MB.
+while read -r ref _; do
+  [[ $ref =~ ^org\.freedesktop\.Platform\.GL(32)?\.nvidia-[0-9-]+$ ]] || continue
+  [[ $ref == *".$suffix" ]] && continue
+  run flatpak uninstall --system -y --noninteractive "$ref" || status=1
+done <<<"$runtimes"
+exit "$status"

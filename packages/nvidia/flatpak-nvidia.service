@@ -1,0 +1,16 @@
+# Generated from packages/nvidia/flatpak-nvidia.service.in by scripts/render.py. Edit the .in file, not this one.
+[Unit]
+Description=Install the Flatpak GL extensions that match the running NVIDIA driver
+# Started by oaxaca-flatpak-nvidia.timer, a minute after boot, so the download never
+# holds up the boot or the login screen.
+ConditionPathExists=/sys/module/nvidia/version
+ConditionPathExists=/usr/bin/flatpak
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/oaxaca/flatpak-nvidia
+# Offline at boot, or Flathub unreachable: try again later in the same boot.
+Restart=on-failure
+RestartSec=15min

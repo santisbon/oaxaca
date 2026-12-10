@@ -36,3 +36,9 @@ Description: NVIDIA install path for Oaxaca (detector and early KMS)
     (gpu-manager then writes /lib/modprobe.d/nvidia-runtimepm.conf). The
     driver packages only recommend nvidia-prime, and the dependency makes
     sure prime-select is present even where Recommends are turned off.
+  * oaxaca-flatpak-nvidia.timer: a minute after each boot, installs
+    the Flatpak GL extensions that match the running NVIDIA driver
+    (org.freedesktop.Platform.GL.nvidia-<version> and its GL32 twin) and
+    removes those for other versions. Flatpak attaches only the extension
+    named after the running driver, so without it Flatpak apps, such as
+    games under Heroic, cannot use the NVIDIA GPU after a driver update.

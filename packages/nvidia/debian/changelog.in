@@ -1,3 +1,12 @@
+@DISTRO_ID@-nvidia (0.1.5) @BASE_SERIES@; urgency=medium
+
+  * @DISTRO_ID@-flatpak-nvidia.timer: after each boot, install the Flatpak
+    GL extensions that match the running NVIDIA driver and remove those
+    for other versions, so Flatpak apps keep the NVIDIA GPU after a driver
+    update.
+
+ -- @MAINTAINER@  Thu, 10 Dec 2026 16:03:55 -0600
+
 @DISTRO_ID@-nvidia (0.1.4) @BASE_SERIES@; urgency=medium
 
   * Description: nvidia-prime stays a dependency now that apt installs
