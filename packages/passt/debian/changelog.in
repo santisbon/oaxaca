@@ -1,3 +1,12 @@
+passt (0.0~git20260728.f8df3f1-1ubuntu0.1oaxaca1) @BASE_SERIES@; urgency=medium
+
+  * Rebuild on Ubuntu's 0.0~git20260728.f8df3f1-1ubuntu0.1 from
+    @BASE_SERIES@-updates, which outranked 0.0~git20260728.f8df3f1-1oaxaca1
+    and adds attach_disconnected to the passt and pasta AppArmor profiles
+    (LP: #2165771). pasta-signal-from-podman.patch applies unchanged.
+
+ -- @MAINTAINER@  Thu, 10 Dec 2026 17:33:06 -0600
+
 passt (0.0~git20260728.f8df3f1-1oaxaca1) @BASE_SERIES@; urgency=medium
 
   * Ubuntu's 0.0~git20260728.f8df3f1-1 rebuilt for @DISTRO_NAME@ with one

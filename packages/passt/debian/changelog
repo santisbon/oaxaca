@@ -1,3 +1,12 @@
+passt (0.0~git20260728.f8df3f1-1ubuntu0.1oaxaca1) stonking; urgency=medium
+
+  * Rebuild on Ubuntu's 0.0~git20260728.f8df3f1-1ubuntu0.1 from
+    stonking-updates, which outranked 0.0~git20260728.f8df3f1-1oaxaca1
+    and adds attach_disconnected to the passt and pasta AppArmor profiles
+    (LP: #2165771). pasta-signal-from-podman.patch applies unchanged.
+
+ -- santisbon <santisbon@users.noreply.github.com>  Thu, 10 Dec 2026 17:33:06 -0600
+
 passt (0.0~git20260728.f8df3f1-1oaxaca1) stonking; urgency=medium
 
   * Ubuntu's 0.0~git20260728.f8df3f1-1 rebuilt for Oaxaca with one
