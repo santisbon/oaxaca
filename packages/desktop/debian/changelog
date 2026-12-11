@@ -1,5 +1,12 @@
 oaxaca-desktop (4.6.0+git20261210.534.f2be0886-0oaxaca1) stonking; urgency=medium
 
+  * Updates label the two Flatpak steps: system Flatpak apps and user
+    Flatpak apps.
+
+ -- santisbon <santisbon@users.noreply.github.com>  Thu, 10 Dec 2026 20:18:06 -0600
+
+oaxaca-desktop (4.6.0+git20261210.534.f2be0886-0oaxaca1) stonking; urgency=medium
+
   * Epic Games is no longer in Install > Gaming: games it ran didn't see
     game controllers, and Fortnite crashed. Remove > Gaming > Epic Games
     still removes a launcher installed earlier.
