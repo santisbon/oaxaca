@@ -5,7 +5,7 @@ GIT=https://github.com/santisbon/omarchy
 REF=oaxaca
 # The +git<date>.<count>.<commit> part of the upstream version; build.sh checks the fetched
 # commit against all three. TAG is what the count is counted from.
-DATE=20261207
-COUNT=531
-COMMIT=22ec3ecb
+DATE=20261210
+COUNT=534
+COMMIT=f2be0886
 TAG=v4.6.0

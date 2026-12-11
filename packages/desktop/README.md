@@ -1,7 +1,7 @@
 <!-- Generated from packages/desktop/README.md.in by scripts/render.py. Edit the .in file, not this one. -->
 # oaxaca-desktop
 
-Omarchy for Oaxaca: roadmap step 6. One source package built from the `oaxaca` branch of `santisbon/omarchy` (`https://github.com/santisbon/omarchy`) (Omarchy `v4.6.0` plus that branch's own commits), producing five binary packages, all at version `4.6.0+git20261207.531.22ec3ecb-0oaxaca<N>`: the Omarchy tag, `+git` and the date (UTC) of the commit of `santisbon/omarchy` built (`OMARCHY_PORT_DATE` in `distro.conf`, which `scripts/build.sh` checks against the commit), then the Debian revision. See `docs/6 - omarchy-port.md`.
+Omarchy for Oaxaca: roadmap step 6. One source package built from the `oaxaca` branch of `santisbon/omarchy` (`https://github.com/santisbon/omarchy`) (Omarchy `v4.6.0` plus that branch's own commits), producing five binary packages, all at version `4.6.0+git20261210.534.f2be0886-0oaxaca<N>`: the Omarchy tag, `+git` and the date (UTC) of the commit of `santisbon/omarchy` built (`OMARCHY_PORT_DATE` in `distro.conf`, which `scripts/build.sh` checks against the commit), then the Debian revision. See `docs/6 - omarchy-port.md`.
 
 | Binary package | What it carries | Omarchy's own package it mirrors |
 |---|---|---|

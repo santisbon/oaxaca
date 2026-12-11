@@ -1,4 +1,4 @@
-oaxaca-desktop (4.6.0+git20261207.531.22ec3ecb-0oaxaca1) stonking; urgency=medium
+oaxaca-desktop (4.6.0+git20261210.534.f2be0886-0oaxaca1) stonking; urgency=medium
 
   * Epic Games is no longer in Install > Gaming: games it ran didn't see
     game controllers, and Fortnite crashed. Remove > Gaming > Epic Games
