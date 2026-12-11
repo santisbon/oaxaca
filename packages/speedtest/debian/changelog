@@ -1,3 +1,12 @@
+oaxaca-speedtest (0.2.4-0oaxaca1) stonking; urgency=medium
+
+  * omarchy-speedtest 0.2.4. When one test connection never opens, the
+    test measures on the connections that did instead of failing, and the
+    running download rate follows the measurement window, so it matches
+    the final result.
+
+ -- santisbon <santisbon@users.noreply.github.com>  Thu, 10 Dec 2026 21:20:09 -0600
+
 oaxaca-speedtest (0.2.1-0oaxaca1) stonking; urgency=medium
 
   * Initial Oaxaca package of omarchy-speedtest 0.2.1, the client Omarchy

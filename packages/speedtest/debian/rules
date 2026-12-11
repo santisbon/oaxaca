@@ -11,7 +11,7 @@ export GOTOOLCHAIN = local
 
 # No debhelper build system is used, because the module has no dependencies to vendor.
 override_dh_auto_build:
-	go build -ldflags "-X main.version=0.2.1" -o omarchy-speedtest
+	go build -ldflags "-X main.version=0.2.4" -o omarchy-speedtest
 
 override_dh_auto_test:
 	go test ./...

@@ -1,3 +1,12 @@
+@DISTRO_ID@-speedtest (0.2.4-0@DISTRO_ID@1) @BASE_SERIES@; urgency=medium
+
+  * omarchy-speedtest 0.2.4. When one test connection never opens, the
+    test measures on the connections that did instead of failing, and the
+    running download rate follows the measurement window, so it matches
+    the final result.
+
+ -- @MAINTAINER@  Thu, 10 Dec 2026 21:20:09 -0600
+
 @DISTRO_ID@-speedtest (0.2.1-0@DISTRO_ID@1) @BASE_SERIES@; urgency=medium
 
   * Initial @DISTRO_NAME@ package of omarchy-speedtest 0.2.1, the client Omarchy

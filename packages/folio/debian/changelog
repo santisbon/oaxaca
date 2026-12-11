@@ -1,3 +1,12 @@
+folio (0.8.7-0oaxaca1) stonking; urgency=medium
+
+  * folio 0.8.7: back and forward buttons on the right of the path bar.
+    The D-Bus activation file is now org.omarchy.folio.FileManager1.service,
+    so Folio no longer conflicts with Nautilus, and the package no longer
+    declares Conflicts and Replaces: nautilus.
+
+ -- santisbon <santisbon@users.noreply.github.com>  Thu, 10 Dec 2026 21:33:29 -0600
+
 folio (0.8.5-0oaxaca1) stonking; urgency=medium
 
   * Initial Oaxaca package of folio 0.8.5, the file manager that

@@ -6,4 +6,4 @@ Gliff, the Hyprland remote desktop over SSH that Omarchy v4.5.0 preinstalls, pac
 | Path | What |
 |---|---|
 | `upstream` | the tag tarball's URL and SHA-256 (the one Omarchy's recipe records), `CARGO_VENDOR=1`, and `RELEASES=omacom/gliff` for `make upstream-check` |
-| `debian/rules` | writes the `.cargo/config.toml` that points cargo at `vendor/`, builds the release binaries, and installs them with the launcher, icon and documents |
+| `debian/rules.in` | writes the `.cargo/config.toml` that points cargo at `vendor/`, builds the release binaries, and installs them with the launcher entry, icon and documents; renames the launcher entry's "Remote Omarchy" to "Remote Oaxaca" (docs/6 choice 160) |

@@ -1,3 +1,14 @@
+gliff (0.5.0-0@DISTRO_ID@1) @BASE_SERIES@; urgency=medium
+
+  * Gliff 0.5.0: the host can end a session cleanly, fullscreen ends once
+    reconnecting stops, headless screens get stable names (gliff-1,
+    gliff-2), Caps Lock, Num Lock and smooth scrolling carry over, and
+    clipboard races and Intel and NVIDIA video decoding are fixed.
+  * The launcher entry, which Gliff 0.5.0 names Remote Omarchy, is named
+    Remote @DISTRO_NAME@.
+
+ -- @MAINTAINER@  Thu, 10 Dec 2026 21:39:53 -0600
+
 gliff (0.4.2-0@DISTRO_ID@2) @BASE_SERIES@; urgency=medium
 
   * debian/copyright covers the vendored crates: one Files paragraph per

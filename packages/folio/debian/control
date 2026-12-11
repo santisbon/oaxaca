@@ -52,10 +52,6 @@ Depends: ${shlibs:Depends}, ${misc:Depends},
  hicolor-icon-theme,
  libarchive-tools,
  xdg-utils
-# Folio and Nautilus both ship /usr/share/dbus-1/services/org.freedesktop.FileManager1.service,
-# so the two cannot be installed together: an upgrade that brings Folio removes Nautilus.
-Conflicts: nautilus
-Replaces: nautilus
 Recommends:
  ffmpegthumbnailer,
  papers,

@@ -1,4 +1,5 @@
 #!/usr/bin/make -f
+# Generated from packages/gliff/debian/rules.in by scripts/render.py. Edit the .in file, not this one.
 
 export DEB_BUILD_MAINT_OPTIONS = hardening=+all
 
@@ -16,12 +17,19 @@ override_dh_auto_build:
 	printf '[source.crates-io]\nreplace-with = "vendored-sources"\n\n[source.vendored-sources]\ndirectory = "vendor"\n' > .cargo/config.toml
 	cargo build --frozen --release
 
+# The launcher entry (Gliff 0.5.0's pkgbuild/gliff.desktop) names Omarchy; the installed copy names
+# Oaxaca, as the menu does (docs/1, section 4). the grep fails the build when
+# an upstream change leaves Omarchy's name in the copy.
 override_dh_auto_install:
 	install -D -m 0755 target/release/gliff debian/gliff/usr/bin/gliff
 	install -D -m 0755 target/release/gliff-server debian/gliff/usr/bin/gliff-server
 	install -D -m 0755 target/release/gliff-probe debian/gliff/usr/bin/gliff-probe
 	install -D -m 0644 pkgbuild/gliff.svg debian/gliff/usr/share/icons/hicolor/scalable/apps/gliff.svg
 	install -D -m 0644 pkgbuild/gliff.desktop debian/gliff/usr/share/applications/gliff.desktop
+	sed -i -e 's/^Name=Remote Omarchy$$/Name=Remote Oaxaca/' \
+	  -e 's/^Comment=Remote-desktop another Omarchy machine over SSH$$/Comment=Remote-desktop another Oaxaca machine over SSH/' \
+	  debian/gliff/usr/share/applications/gliff.desktop
+	! grep -n 'Omarchy' debian/gliff/usr/share/applications/gliff.desktop
 	install -D -m 0644 README.md debian/gliff/usr/share/doc/gliff/README.md
 	install -D -m 0644 docs/hardware-quirks.md debian/gliff/usr/share/doc/gliff/hardware-quirks.md
 

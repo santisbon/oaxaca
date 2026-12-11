@@ -1,3 +1,13 @@
+owe (0.2.21-0@DISTRO_ID@1) @BASE_SERIES@; urgency=medium
+
+  * OWE 0.2.21. A still background no longer stays hidden for about 30
+    seconds at login, and the desktop no longer goes black when OWE stops
+    or restarts. Looping videos no longer stall when they restart, hybrid
+    laptops no longer wake the NVIDIA GPU to decode video, and theme loops
+    show their still image on battery.
+
+ -- @MAINTAINER@  Thu, 10 Dec 2026 21:23:26 -0600
+
 owe (0.2.13-0@DISTRO_ID@2) @BASE_SERIES@; urgency=medium
 
   * The package's README and copyright file name each project and repository

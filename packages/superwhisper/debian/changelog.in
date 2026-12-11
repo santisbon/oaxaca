@@ -1,3 +1,12 @@
+@DISTRO_ID@-superwhisper (1.4.1) @BASE_SERIES@; urgency=medium
+
+  * Install Superwhisper 1.4.1. Dictated text gets the punctuation and
+    capitals of the macOS app, words at the start and end of a recording
+    are no longer cut off, dictation falls back to the offline model when
+    Cloud can't be reached, and a muted or broken microphone is reported.
+
+ -- @MAINTAINER@  Thu, 10 Dec 2026 21:29:17 -0600
+
 @DISTRO_ID@-superwhisper (1.2.0+oaxaca1) @BASE_SERIES@; urgency=medium
 
   * Comments in setup-user name Superwhisper in place of "upstream".

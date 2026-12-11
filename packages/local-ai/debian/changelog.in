@@ -1,3 +1,13 @@
+@DISTRO_ID@-local-ai (0.25.0-0@DISTRO_ID@1) @BASE_SERIES@; urgency=medium
+
+  * omarchy-local-ai 0.25.0: Qwen4 35B-A3B and Inkling 2 Mini on the Basalt
+    runtime for NVIDIA Blackwell cards (Qwen3.8 27B retired), a local voice
+    model (Parakeet and Kokoro) for speech-to-text and text-to-speech, and
+    no false "Stopped unexpectedly" after stopping a slow model.
+    gpu-memory-modprobe.patch and catalog-vram-gib.patch apply unchanged.
+
+ -- @MAINTAINER@  Thu, 10 Dec 2026 21:26:20 -0600
+
 @DISTRO_ID@-local-ai (0.23.1-0@DISTRO_ID@2) @BASE_SERIES@; urgency=medium
 
   * List the VRAM a model needs on a discrete GPU as vram_gib in the catalog's

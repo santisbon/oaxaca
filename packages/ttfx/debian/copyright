@@ -44,6 +44,7 @@ Files: vendor/anstream/*
        vendor/quote/*
        vendor/syn/*
        vendor/terminal_size/*
+       vendor/unicode-width/*
        vendor/utf8parse/*
        vendor/windows-link/*
        vendor/windows-sys/*

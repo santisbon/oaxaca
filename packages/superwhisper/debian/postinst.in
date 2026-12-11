@@ -4,8 +4,8 @@ set -e
 # The vendor's release, with the SHA-256 Omarchy's recipe pins (omacom/omarchy-pkgs,
 # pkgbuilds/superwhisper-bin/PKGBUILD). The vendor grants no license to redistribute it, so the
 # archive comes from the vendor on the user's machine and not from this distro's repository.
-version=1.2.0
-sha256=28bc5758ed6cf42468b97ef940ec2a96b114e6b6ea03bcb2c04bc678857d02f0
+version=1.4.1
+sha256=4aa280392b97efc4f2eff2e7c91028c5a90197c87cd449b10cb576828b41cbfb
 url=https://tux.superwhisper.com/x86_64/v$version/superwhisper-omarchy-x86_64-$version.tar.zst
 bundle=superwhisper-omarchy-x86_64-$version
 
