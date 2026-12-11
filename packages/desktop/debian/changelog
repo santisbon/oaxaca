@@ -1,4 +1,4 @@
-oaxaca-desktop (4.6.0+git20261210.534.f2be0886-0oaxaca1) stonking; urgency=medium
+oaxaca-desktop (4.6.0+git20261211.535.380dce9c-0oaxaca1) stonking; urgency=medium
 
   * Updates label the two Flatpak steps: system Flatpak apps and user
     Flatpak apps.
