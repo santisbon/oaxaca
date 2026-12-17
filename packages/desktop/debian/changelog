@@ -1,4 +1,4 @@
-oaxaca-desktop (4.6.1+git20261216.546.5d9ef08e-0oaxaca1) stonking; urgency=medium
+oaxaca-desktop (4.6.1+git20261217.547.9b201c06-0oaxaca1) stonking; urgency=medium
 
   * fastfetch shows the theme name without a stray "-e" in front of it.
 
