@@ -1,5 +1,11 @@
 oaxaca-desktop (4.6.1+git20261216.546.5d9ef08e-0oaxaca1) stonking; urgency=medium
 
+  * fastfetch shows the theme name without a stray "-e" in front of it.
+
+ -- santisbon <santisbon@users.noreply.github.com>  Wed, 16 Dec 2026 19:41:51 -0600
+
+oaxaca-desktop (4.6.1+git20261216.546.5d9ef08e-0oaxaca1) stonking; urgency=medium
+
   * Omarchy v4.6.1, merged into branch oaxaca of santisbon/omarchy. What was
     left out, and why, is in that branch's PORT-REMOVALS.md.
   * The clock corrects itself as soon as a network connection comes up.
