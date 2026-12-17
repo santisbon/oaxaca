@@ -61,6 +61,7 @@ Nothing is ever installed and then stripped out: the root filesystem is assemble
   - [Once per machine](#once-per-machine)
   - [Before each release](#before-each-release)
   - [Each release](#each-release)
+  - [After each release](#after-each-release)
 - [Conventions](#conventions)
 - [Documents](#documents)
 
@@ -699,7 +700,7 @@ The first time on a new workstation: `make machine-setup` ([Releasing, Once per 
 
 Adding a package: create `packages/<dir>` with a `debian/` directory, using `.in` templates wherever the distro's name or identifier appears, and debhelper's unprefixed file names (`debian/install`, `debian/service`, `debian/udev`), then `make build PKG=packages/<dir>` until lintian is quiet. A third-party package we rebuild (`packages/quickshell`) holds only `debian/` and an `upstream` file with the tarball's URL and SHA-256; `scripts/build.sh` downloads the tarball into `build/` and unpacks it around `debian/` before `dpkg-source`. The `upstream` file can instead name a git tree (`GIT=`, `REF=`; `packages/desktop`) or a list of files (`FILES=`; `packages/fonts`), or an Ubuntu source package rebuilt with our additions (`DSC=`; `packages/plymouth`, whose `debian/` holds only its patch, its series line and a changelog entry, laid over Ubuntu's `debian/` at build time, so a one-line fix to an archive package needs no fork and no copy of its packaging), and add component tarballs and `CARGO_VENDOR=1` (`packages/hyprland-preview-share-picker`). A project's own release `.deb` can be published unchanged (`DEB=`; `packages/iphonebridge`, which holds only its `upstream` file and a README): `scripts/build.sh` downloads it into `build/` and checks it, with no source package and no build in the chroot, and `release.sh`, `version-check.sh`, `upstream-check.sh` and `repo-publish.sh` read its name and version from the `.deb`'s file name; the header of `scripts/build.sh` documents each. Directory names never carry the distro name. Versions follow the scheme in [docs/1 - policy.md](1%20-%20policy.md).
 
-Releasing: the hand edits in [Before each release](#before-each-release), `make release-message` to see what the release will build, then `make release` ([Releasing](#releasing)).
+Releasing: the hand edits in [Before each release](#before-each-release), `make release-message` to see what the release will build, then `make release`, then the website ([Releasing](#releasing), [After each release](#after-each-release)).
 
 ## Shipping a change: the apt repository or a new ISO
 
@@ -849,9 +850,36 @@ What `make release` does, stopping at the first failure:
 9. Signs the apt repository locally with `make publish` (pinentry asks for the apt signing key passphrase), lists what the upload would change, and asks `Upload to oaxaca-apt? [y/N]`.
 10. On `y`, uploads with `make publish PUBLISH_FLAGS=--push` and checks the uploaded signature with `gpgv`, which must print `Good signature from "Oaxaca Archive Signing Key"` ([docs/2, One-time setup](2%20-%20build-infra.md#one-time-setup-in-order), step 5, explains the other results).
 11. Deletes the builds this release superseded from `build/` with `make prune` (`scripts/build-prune.sh`), keeping the newest build of each package, which is the published one: older `.deb` files, older source packages with their `.changes`, `.buildinfo` and `.build` logs, the newest version's earlier `.build` logs (sbuild writes one per run), tarballs no newest `.dsc` lists, and older unpacked source trees such as `build/oaxaca-desktop-<version>/`. `build/`'s subfolders (`apt-cache/`, `rootfs/`, `iso/`, `git/`) stay. `make prune PRUNE_FLAGS=--dry-run` lists what it would delete.
-12. Lists the ISO that step 6 built with `make iso-publish ISO_PUBLISH_FLAGS=--dry-run` (its [ISO version](../infra/iso/README.md#iso-version), checked against the ISO's own `.disk/info`, and the files an upload would write) and asks `Upload the ISO to oaxaca-iso (get.oaxaca.page)? [y/N]`. On `y`, `make iso-publish` writes `SHA256SUMS`, signs it with the archive key (pinentry asks for the apt signing key passphrase unless gpg-agent still holds it from step 9), uploads the ISO, the checksums, the archive key's public half and `latest.json` to `https://get.oaxaca.page`, deletes all but the newest 2 ISOs, and checks the signature and the size the host serves ([infra/iso/README.md](../infra/iso/README.md), docs/7 choice 59). On anything else the release ends there, and `make iso-publish` uploads the ISO later. After an upload, publish the website, whose build reads `latest.json` for its download button.
+12. Lists the ISO that step 6 built with `make iso-publish ISO_PUBLISH_FLAGS=--dry-run` (its [ISO version](../infra/iso/README.md#iso-version), checked against the ISO's own `.disk/info`, and the files an upload would write) and asks `Upload the ISO to oaxaca-iso (get.oaxaca.page)? [y/N]`. On `y`, `make iso-publish` writes `SHA256SUMS`, signs it with the archive key (pinentry asks for the apt signing key passphrase unless gpg-agent still holds it from step 9), uploads the ISO, the checksums, the archive key's public half and `latest.json` to `https://get.oaxaca.page`, deletes all but the newest 2 ISOs, and checks the signature and the size the host serves ([infra/iso/README.md](../infra/iso/README.md), docs/7 choice 59). On anything else the release ends there, and `make iso-publish` uploads the ISO later.
 
-A release that stopped resumes with another `make release`: `distro.conf` already names the commit of `~/Projects/omarchy`, and the packages built so far are rebuilt. Until then, the four files of step 2 show as changed in `git status`; leave them for the release commit. After the release: `oaxaca-update` on each installed system, and for a new install, the ISO in `build/iso/` written to a USB stick as in [Building the distro from source](#building-the-distro-from-source), step 7.
+A release that stopped resumes with another `make release`: `distro.conf` already names the commit of `~/Projects/omarchy`, and the packages built so far are rebuilt. Until then, the four files of step 2 show as changed in `git status`; leave them for the release commit.
+
+### After each release
+
+The release is finished only when the website at `https://oaxaca.page` shows it too. The website is built from `~/Projects/oaxaca-web` (the repository `santisbon/oaxaca-web`): its manual comes from `manual/` of `santisbon/omarchy` at the commit `MANUAL_REF` names in `~/Projects/oaxaca-web/site.conf`, its home page's screenshots are WebP files in `~/Projects/oaxaca-web/public/screenshots/`, and its download button reads `https://get.oaxaca.page/latest.json` when the website is built. `~/Projects/oaxaca-web/README.md` explains each part. After every release, in this order:
+
+1. When the release built the desktop, set `MANUAL_REF` in `~/Projects/oaxaca-web/site.conf` to the full hash of the `santisbon/omarchy` commit the desktop was built from, which this command prints:
+
+   ```sh
+   git -C ~/Projects/omarchy rev-parse HEAD
+   ```
+
+2. When the release built the desktop, retake the home page's screenshots. `make screenshots` boots this repository's test ISO from step 6 of [Each release](#each-release) (`build/iso/oaxaca-26.10-amd64-test.iso`) in QEMU and writes the screenshots to `~/Projects/oaxaca-web/public/screenshots/`:
+
+   ```sh
+   cd ~/Projects/oaxaca-web && make screenshots
+   ```
+
+   Then compare each screenshot with its caption and alt text in `~/Projects/oaxaca-web/app/routes/home.tsx` (the menu's alt text lists the menu's entries), and fix any that no longer match.
+3. When `OMARCHY_TAG` in `distro.conf` changed, update the Omarchy version that `~/Projects/oaxaca-web/app/content/plugins.md` names as the version Oaxaca's desktop is based on.
+4. Commit `~/Projects/oaxaca-web` and push it.
+5. Build and upload the website, which also points the download button at the ISO that step 12 of [Each release](#each-release) uploaded:
+
+   ```sh
+   cd ~/Projects/oaxaca-web && make publish
+   ```
+
+6. Update each installed system with `oaxaca-update`. For a new install, write the ISO in `build/iso/` to a USB stick as in [Building the distro from source](#building-the-distro-from-source), step 7.
 
 ## Conventions
 
