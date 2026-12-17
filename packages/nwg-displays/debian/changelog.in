@@ -1,3 +1,11 @@
+nwg-displays (0.5.0-0oaxaca3) @BASE_SERIES@; urgency=medium
+
+  * The package's README says that no @DISTRO_NAME@ package depends on
+    nwg-displays and that monitors are set in the bar's Display panel. The
+    program is unchanged.
+
+ -- @MAINTAINER@  Wed, 16 Dec 2026 21:40:59 -0600
+
 nwg-displays (0.5.0-0oaxaca2) @BASE_SERIES@; urgency=medium
 
   * The package's README and copyright file name each project and repository

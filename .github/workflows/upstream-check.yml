@@ -1,9 +1,13 @@
 # Weekly check for new releases, from their own projects, of the programs santisbon/oaxaca repackages from their
 # GitHub releases (packages whose upstream file sets RELEASES=<owner>/<repo>; today asusctl,
-# disktree, gliff, iphonebridge, localsend, owe, speedtest, superwhisper and ttfx), and for newer Ubuntu uploads of the source packages it rebuilds
-# with a patch (upstream file sets DSC=; today calamares and plymouth).
+# disktree, fantasi, flowtunes, folio, gliff, iphonebridge, local-ai, localsend, owe, qtengine, speedtest,
+# superwhisper, themes-backgrounds, themes-intros, themes-loops and ttfx), for newer Ubuntu uploads of the
+# Ubuntu source packages it rebuilds with a patch (upstream file sets DSC= to a Launchpad file; today
+# calamares, passt, plymouth, uwsm and wireplumber), and for the Debian source packages it rebuilds in
+# place of the base series' older ones (DSC= to a file in Debian's pool; today crun): a newer Debian
+# upload in unstable, or a newer Ubuntu upload than the version UBUNTU_BASE= records.
 # Anatomy, one job: checks out santisbon/oaxaca and runs make upstream-check, which is
-# scripts/upstream-check.sh. A newer release fails the job, and GitHub sends its usual
+# scripts/upstream-check.sh. A newer release or upload fails the job, and GitHub sends its usual
 # failed-workflow notification to santisbon/oaxaca's owner; the job's log names the package, the
 # new version and the files to update. workflow_dispatch adds a "Run workflow" button.
 # Why: nothing else notices a new release of a repackaged program, and LocalSend receives files

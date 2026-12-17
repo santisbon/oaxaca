@@ -5,7 +5,7 @@ Omarchy for Oaxaca: roadmap step 6. One source package built from the `oaxaca` b
 
 | Binary package | What it carries | Omarchy's own package it mirrors |
 |---|---|---|
-| `oaxaca-desktop` | the metapackage: the four below, `oaxaca-session`, `oaxaca-fonts`, `asdcontrol`, `hyprland-preview-share-picker`, `localsend`, `ttfx`, `nwg-displays`, `oaxaca-hyprland-titlebars`, `owe`, `disktree`, `gliff`, `oaxaca-speedtest`, `ffmpegthumbnailer`, and every Ubuntu package named in branch `oaxaca`'s `install/oaxaca-base.packages` (read at build time into the dependency list) | the ISO's package list |
+| `oaxaca-desktop` | the metapackage: the four below, `oaxaca-session`, `oaxaca-fonts`, `asdcontrol`, `hyprland-preview-share-picker`, `localsend`, `ttfx`, `oaxaca-hyprland-titlebars`, `owe`, `disktree`, `gliff`, `oaxaca-speedtest`, `folio`, `qtengine`, `oaxaca-local-ai`, `oaxaca-themes-intros`, `oaxaca-themes-loops`, `oaxaca-themes-backgrounds`, `ffmpegthumbnailer`, and every Ubuntu package named in branch `oaxaca`'s `install/oaxaca-base.packages` (read at build time into the dependency list) | the ISO's package list |
 | `oaxaca-tools` | `/usr/bin/oaxaca-*` (Omarchy's `bin/`, ported to apt), their symlinks under `/usr/share/oaxaca/bin/`, the install tree `/usr/share/oaxaca/install/`, the `version` file, and the `fd` and `bat` names for Ubuntu's `fdfind` and `batcat` | `omarchy` |
 | `oaxaca-shell` | `/usr/share/oaxaca/shell/` (the Quickshell shell) and the icon font `/usr/share/fonts/truetype/oaxaca/oaxaca.ttf`, its family kept as `omarchy`, the name menu entries and plugins give in `iconFont` and `fontFamily` | `omarchy` |
 | `oaxaca-themes` | `/usr/share/oaxaca/themes/` and `/usr/share/oaxaca/default/themed/` | `omarchy` |

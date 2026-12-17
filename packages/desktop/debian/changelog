@@ -1,5 +1,13 @@
 oaxaca-desktop (4.6.1+git20261217.547.9b201c06-0oaxaca1) stonking; urgency=medium
 
+  * The package's README lists the desktop's current dependencies, and the
+    documents on branch oaxaca of santisbon/omarchy describe that branch as
+    it is. The installed files are unchanged.
+
+ -- santisbon <santisbon@users.noreply.github.com>  Wed, 16 Dec 2026 21:44:04 -0600
+
+oaxaca-desktop (4.6.1+git20261217.547.9b201c06-0oaxaca1) stonking; urgency=medium
+
   * fastfetch shows the theme name without a stray "-e" in front of it.
 
  -- santisbon <santisbon@users.noreply.github.com>  Wed, 16 Dec 2026 19:41:51 -0600
